@@ -1,0 +1,121 @@
+body {
+  margin: 0;
+}
+
+.contest {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.phone {
+  --body-width: 642;
+  --body-height: 1315;
+  --bezel-color: #111214;
+  position: relative;
+  isolation: isolate;
+  /* Leave room for the side buttons when the viewport width is the limit. */
+  width: min(98vw, calc(100vh * var(--body-width) / var(--body-height)));
+  width: min(98vw, calc(100dvh * var(--body-width) / var(--body-height)));
+  aspect-ratio: var(--body-width) / var(--body-height);
+  border-radius: 12% / 5.86%;
+  background: linear-gradient(90deg, #55575a, #27282a 4%, #323436 50%, #27282a 96%, #55575a);
+  box-shadow: inset 0 0 0 1px #ffffff20;
+}
+
+.phone__bezel {
+  position: absolute;
+  inset: 0.65% 1.33%;
+  border-radius: 11% / 5.3%;
+  background: var(--bezel-color);
+  box-shadow: 0 0 0 1px #11121480;
+}
+
+.phone__button {
+  position: absolute;
+  left: -0.85%;
+  width: 1.2%;
+  border-radius: 30% / 5%;
+  background: linear-gradient(90deg, #616367, #323335 80%);
+}
+
+.phone__button--mute {
+  top: 17.1%;
+  height: 3%;
+}
+
+.phone__button--volume-up,
+.phone__button--volume-down {
+  height: 5.9%;
+}
+
+.phone__button--volume-up {
+  top: 23.1%;
+}
+
+.phone__button--volume-down {
+  top: 30.1%;
+}
+
+.phone__button--side {
+  top: 26.1%;
+  right: -0.85%;
+  left: auto;
+  height: 9.5%;
+  background: linear-gradient(270deg, #616367, #323335 80%);
+}
+
+.phone__display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 89.8%;
+  aspect-ratio: 1080 / 2340;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 9.3% / 4.29%;
+  background: #1f1f1f;
+  container-type: size;
+}
+
+.phone__ui {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.phone__notch {
+  position: absolute;
+  top: 0;
+  left: 26.5%;
+  width: 47%;
+  height: 3.8%;
+  border-radius: 0 0 12% 12% / 0 0 66% 66%;
+  background: var(--bezel-color);
+  pointer-events: none;
+}
+
+.phone__notch::before,
+.phone__notch::after {
+  position: absolute;
+  content: "";
+}
+
+.phone__notch::before {
+  top: 0;
+  left: 37%;
+  width: 26%;
+  height: 12%;
+  border-radius: 999px;
+  background: #25272a;
+}
+
+.phone__notch::after {
+  top: 33%;
+  left: 18%;
+  width: 5.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 39%, #384052 4%, #242b35 21%, #15171c 46%, #232629 72%);
+}
