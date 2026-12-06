@@ -1,0 +1,167 @@
+@font-face {
+  font-family: "Trip SF Text";
+  src: local("SF Pro Text Bold"), local("SFProText-Bold");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.trip-screen[data-step="dates"] {
+  --keyboard-height: calc(288 * var(--unit));
+}
+
+[data-trip-step="dates"] {
+  position: relative;
+}
+
+.trip-dates {
+  --placeholder-caret: calc(89 * var(--unit));
+}
+
+.trip-dates-error {
+  position: absolute;
+  inset: calc(86 * var(--unit)) 0 auto;
+  color: #ffada7;
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-suggestions--calendar {
+  margin-top: calc(56 * var(--unit));
+  transform: translateX(calc(0.5 * var(--unit)));
+}
+
+.trip-suggestions .trip-calendar-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--unit));
+  min-width: calc(117 * var(--unit));
+  padding-inline: calc(8 * var(--unit)) calc(12 * var(--unit));
+}
+
+.trip-calendar-trigger img {
+  width: calc(16 * var(--unit));
+}
+
+.trip-numeric-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc(46 * var(--unit));
+  gap: calc(7 * var(--unit)) calc(6 * var(--unit));
+  padding: calc(6 * var(--unit));
+}
+
+.trip-numeric-keys button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border-radius: calc(5 * var(--unit));
+  background: #434343;
+  box-shadow: 0 var(--unit) #000;
+  font-family: var(--system-display);
+  font-size: calc(25 * var(--unit));
+  font-weight: 400;
+  line-height: calc(30 * var(--unit));
+}
+
+.trip-numeric-keys small {
+  font-family: var(--system-text);
+  font-size: calc(10 * var(--unit));
+  font-weight: 700;
+  line-height: calc(12 * var(--unit));
+  letter-spacing: calc(2 * var(--unit));
+}
+
+.trip-numeric-keys [data-digit="0"] {
+  grid-column: 2;
+}
+
+.trip-numeric-keys [data-action="delete"] {
+  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+}
+
+.trip-numeric-keys img {
+  width: calc(24 * var(--unit));
+}
+
+.trip-calendar__navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trip-calendar__navigation button,
+.trip-calendar__days button {
+  display: grid;
+  place-items: center;
+  min-height: calc(40 * var(--unit));
+  padding: 0;
+  border-radius: calc(10 * var(--unit));
+  background: transparent;
+}
+
+.trip-calendar__navigation button {
+  width: calc(44 * var(--unit));
+  background: var(--secondary);
+}
+
+.trip-calendar__navigation button {
+  font-size: calc(24 * var(--unit));
+}
+
+.trip-calendar__hint,
+.trip-calendar__week {
+  color: var(--muted);
+  font-size: calc(14 * var(--unit));
+}
+
+.trip-calendar__panel .trip-calendar__hint {
+  margin-block: calc(8 * var(--unit)) calc(16 * var(--unit));
+}
+
+.trip-calendar__week,
+.trip-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.trip-calendar__week {
+  margin-top: calc(8 * var(--unit));
+}
+
+.trip-calendar__days button:hover {
+  background-color: var(--secondary);
+}
+
+.trip-calendar__days button {
+  --range-radius: calc(10 * var(--unit));
+  min-height: calc(43 * var(--unit));
+}
+
+.trip-calendar__days button[data-range] {
+  border-radius: 0;
+}
+
+.trip-calendar__days button[data-range="inside"] {
+  background-color: rgb(108 134 226 / 26%);
+}
+
+.trip-calendar__days button[data-range]:not([data-range="inside"]) {
+  background-color: var(--primary);
+}
+
+.trip-calendar__days button[data-range="start"] {
+  border-radius: var(--range-radius) 0 0 var(--range-radius);
+}
+
+.trip-calendar__days button[data-range="end"] {
+  border-radius: 0 var(--range-radius) var(--range-radius) 0;
+}
+
+.trip-calendar__days button[data-range="single"] {
+  border-radius: var(--range-radius);
+}

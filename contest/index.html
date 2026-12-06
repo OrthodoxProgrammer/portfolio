@@ -3,11 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#141414" />
   <meta name="robots" content="noindex" />
   <title>Конкурсный кейс · Alcher</title>
   <link rel="icon" href="../favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="../css/theme.css" />
   <link rel="stylesheet" href="phone.css" />
+  <link rel="stylesheet" href="trip-screen.css" />
+  <link rel="stylesheet" href="trip-dates.css" />
+  <script src="trip-city-dust.js" defer></script>
+  <script src="trip-sheet.js" defer></script>
+  <script src="trip-details.js" defer></script>
+  <script src="trip-dates.js" defer></script>
+  <script src="trip-keyboard.js" defer></script>
 </head>
 <body>
   <main class="contest" aria-label="Конкурсный кейс">
@@ -20,7 +28,200 @@
       </div>
       <div class="phone__bezel" aria-hidden="true"></div>
       <section class="phone__display" aria-label="Экран iPhone 13 mini">
-        <div class="phone__ui"></div>
+        <div class="phone__ui">
+          <div class="trip-screen" data-step="city">
+            <div class="trip-status" aria-hidden="true">
+              <span>9:41</span>
+              <img src="assets/status-icons.svg" alt="" />
+            </div>
+            <div class="trip-flow">
+              <header class="trip-header">
+                <button class="trip-back trip-icon-button" type="button" aria-label="Назад" disabled>
+                  <img src="assets/arrow-left.svg" alt="" />
+                </button>
+                <div class="trip-title">
+                  <h1>Новая командировка</h1>
+                  <p>Из Москвы</p>
+                </div>
+              </header>
+
+              <section class="trip-destination" data-trip-step="city" aria-labelledby="trip-destination-heading">
+                <h2 id="trip-destination-heading">Куда отправимся?</h2>
+                <div class="trip-field trip-city">
+                  <input type="text" inputmode="none" autocomplete="off" spellcheck="false"
+                    placeholder=" " aria-label="Город назначения" />
+                  <p class="trip-field__placeholder" aria-hidden="true">Город</p>
+                  <span class="trip-field__measure" aria-hidden="true"></span>
+                  <img class="trip-field__caret" src="assets/city-cursor.svg" alt="" />
+                  <canvas class="trip-city__dust" width="670" height="208" aria-hidden="true" hidden></canvas>
+                  <button class="trip-field__clear" type="button" aria-label="Очистить поле города">
+                    <img src="assets/city-clear.svg" alt="" />
+                  </button>
+                </div>
+                <div class="trip-suggestions">
+                  <button type="button">Казань</button>
+                  <button type="button">Новосибирск</button>
+                  <button type="button">Краснодар</button>
+                </div>
+              </section>
+
+              <section class="trip-destination" data-trip-step="dates" aria-labelledby="trip-dates-heading" hidden>
+                <h2 id="trip-dates-heading">Даты поездки</h2>
+                <div class="trip-field trip-dates">
+                  <input type="text" inputmode="none" autocomplete="off" spellcheck="false"
+                    placeholder=" " aria-label="Даты поездки, день и месяц начала и окончания"
+                    aria-describedby="trip-dates-error" />
+                  <p class="trip-field__placeholder" aria-hidden="true">__.__ — __.__</p>
+                  <span class="trip-field__measure" aria-hidden="true"></span>
+                  <img class="trip-field__caret" src="assets/city-cursor.svg" alt="" />
+                  <button class="trip-field__clear" type="button" aria-label="Очистить даты поездки">
+                    <img src="assets/city-clear.svg" alt="" />
+                  </button>
+                </div>
+                <p class="trip-dates-error" id="trip-dates-error" role="status" hidden></p>
+                <div class="trip-suggestions trip-suggestions--calendar">
+                  <button class="trip-calendar-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="trip-calendar">
+                    <img src="assets/calendar.svg" alt="" /><span>Календарь</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="trip-details" data-trip-step="details" aria-labelledby="trip-details-heading" hidden>
+                <h2 id="trip-details-heading" tabindex="-1">Еще нужно указать</h2>
+                <div class="trip-details__fields">
+                  <div>
+                    <div class="trip-details__select" data-picker="purpose">
+                      <button class="trip-details__trigger" type="button" aria-haspopup="dialog" aria-expanded="false"
+                        aria-controls="trip-picker" aria-labelledby="trip-purpose-label trip-purpose-value">
+                        <span class="trip-details__label" id="trip-purpose-label">Цель командировки</span>
+                        <span class="trip-details__value" id="trip-purpose-value"></span>
+                        <img class="trip-details__chevron" src="assets/trip-purpose-chevron.svg" alt="" />
+                      </button>
+                    </div>
+                    <label class="trip-details__custom-purpose" hidden>
+                      <span>Укажите цель</span>
+                      <textarea name="custom-purpose" placeholder=" "></textarea>
+                    </label>
+                  </div>
+                  <div>
+                    <div class="trip-details__select" data-picker="project" data-filled>
+                      <button class="trip-details__trigger" type="button" aria-haspopup="dialog" aria-expanded="false"
+                        aria-controls="trip-picker" aria-labelledby="trip-project-label trip-project-value" aria-describedby="trip-project-hint">
+                        <span class="trip-details__label" id="trip-project-label">Проект</span>
+                        <span class="trip-details__value" id="trip-project-value">4148 — Семейный банк</span>
+                        <img class="trip-details__chevron" src="assets/trip-purpose-chevron.svg" alt="" />
+                      </button>
+                    </div>
+                    <p class="trip-details__hint" id="trip-project-hint">Откуда будет оплачено</p>
+                  </div>
+                </div>
+              </section>
+
+              <div class="trip-footer">
+                <button class="trip-continue trip-primary" type="button" disabled>Продолжить</button>
+                <div class="trip-keyboard trip-keyboard--letters" role="group" aria-label="Экранная клавиатура" inert>
+                  <div class="trip-keyboard__keys">
+                    <div class="trip-keyboard__row">
+                      <button type="button">Й</button><button type="button">Ц</button><button type="button">У</button>
+                      <button type="button">К</button><button type="button">Е</button><button type="button">Н</button>
+                      <button type="button">Г</button><button type="button">Ш</button><button type="button">Щ</button>
+                      <button type="button">З</button><button type="button">Х</button>
+                    </div>
+                    <div class="trip-keyboard__row">
+                      <button type="button">Ф</button><button type="button">Ы</button><button type="button">В</button>
+                      <button type="button">А</button><button type="button">П</button><button type="button">Р</button>
+                      <button type="button">О</button><button type="button">Л</button><button type="button">Д</button>
+                      <button type="button">Ж</button><button type="button">Э</button>
+                    </div>
+                    <div class="trip-keyboard__row trip-keyboard__row--shift">
+                      <button class="trip-key--shift" type="button" data-action="shift" aria-label="Заглавные буквы" aria-pressed="true">
+                        <img src="assets/key-shift.svg" alt="" /><span>#+=</span>
+                      </button>
+                      <div class="trip-keyboard__row trip-keyboard__letters">
+                        <button type="button">Я</button><button type="button">Ч</button><button type="button">С</button>
+                        <button type="button">М</button><button type="button">И</button><button type="button">Т</button>
+                        <button type="button">Ь</button><button type="button">Б</button><button type="button">Ю</button>
+                      </div>
+                      <button class="trip-key--delete" type="button" data-action="delete" aria-label="Удалить символ">
+                        <img src="assets/key-delete.svg" alt="" />
+                      </button>
+                    </div>
+                    <div class="trip-keyboard__row trip-keyboard__row--actions">
+                      <button class="trip-key--numbers" type="button" data-action="numbers">123</button>
+                      <button type="button" data-action="space">Пробел</button>
+                      <button class="trip-key--go" type="button" data-action="go">Идти</button>
+                    </div>
+                  </div>
+                  <div class="trip-keyboard__tools">
+                    <button type="button" data-action="emoji" aria-label="Эмодзи" aria-pressed="false">
+                      <img src="assets/key-smile.svg" alt="" />
+                    </button>
+                    <span aria-hidden="true"><img src="assets/key-microphone.svg" alt="" /></span>
+                  </div>
+                </div>
+                <div class="trip-keyboard trip-keyboard--numeric" role="group" aria-label="Цифровая клавиатура" inert hidden>
+                  <div class="trip-numeric-keys">
+                    <button type="button" data-digit="1">1</button>
+                    <button type="button" data-digit="2">2<small aria-hidden="true">ABC</small></button>
+                    <button type="button" data-digit="3">3<small aria-hidden="true">DEF</small></button>
+                    <button type="button" data-digit="4">4<small aria-hidden="true">GHI</small></button>
+                    <button type="button" data-digit="5">5<small aria-hidden="true">JKL</small></button>
+                    <button type="button" data-digit="6">6<small aria-hidden="true">MNO</small></button>
+                    <button type="button" data-digit="7">7<small aria-hidden="true">PQRS</small></button>
+                    <button type="button" data-digit="8">8<small aria-hidden="true">TUV</small></button>
+                    <button type="button" data-digit="9">9<small aria-hidden="true">WXYZ</small></button>
+                    <button type="button" data-digit="0">0</button>
+                    <button type="button" data-action="delete" aria-label="Удалить цифру">
+                      <img src="assets/numeric-delete.svg" alt="" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="trip-calendar trip-sheet" id="trip-calendar" hidden>
+              <section class="trip-calendar__panel trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-calendar-title">
+                <header class="trip-sheet__header">
+                  <h2 id="trip-calendar-title">Даты поездки</h2>
+                  <button class="trip-calendar__close trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть календарь">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <p class="trip-calendar__hint" aria-live="polite"></p>
+                <div class="trip-calendar__navigation">
+                  <button type="button" data-month-offset="-1" aria-label="Предыдущий месяц">‹</button>
+                  <p class="trip-calendar__month" aria-live="polite"></p>
+                  <button type="button" data-month-offset="1" aria-label="Следующий месяц">›</button>
+                </div>
+                <div class="trip-calendar__week" aria-hidden="true">
+                  <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                </div>
+                <div class="trip-calendar__days"></div>
+              </section>
+            </div>
+            <div class="trip-picker trip-sheet" id="trip-picker" hidden>
+              <section class="trip-picker__panel trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-picker-title">
+                <header class="trip-sheet__header">
+                  <h2 id="trip-picker-title"></h2>
+                  <button class="trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть список">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <div class="trip-picker__search">
+                  <input type="search" placeholder="Поиск" aria-label="Поиск по списку"
+                    aria-controls="trip-picker-results" autocomplete="off" />
+                  <button class="trip-picker__search-clear" type="button" aria-label="Очистить поиск" hidden>
+                    <img src="assets/trip-search-clear.svg" alt="" />
+                  </button>
+                </div>
+                <div class="trip-picker__options">
+                  <div id="trip-picker-results"></div>
+                  <p class="trip-picker__empty" role="status"></p>
+                </div>
+              </section>
+            </div>
+            <div class="trip-home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
         <div class="phone__notch" aria-hidden="true"></div>
       </section>
     </div>

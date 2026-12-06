@@ -1,24 +1,33 @@
+:root {
+  color-scheme: dark;
+  background-color: #141414;
+}
+
 body {
   margin: 0;
 }
 
 .contest {
+  --phone-gap: 32px;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   min-height: 100vh;
   min-height: 100dvh;
+  padding-block: var(--phone-gap);
 }
 
 .phone {
   --body-width: 642;
   --body-height: 1315;
+  --body-ratio: var(--body-width) / var(--body-height);
   --bezel-color: #111214;
   position: relative;
   isolation: isolate;
   /* Leave room for the side buttons when the viewport width is the limit. */
-  width: min(98vw, calc(100vh * var(--body-width) / var(--body-height)));
-  width: min(98vw, calc(100dvh * var(--body-width) / var(--body-height)));
-  aspect-ratio: var(--body-width) / var(--body-height);
+  width: min(98vw, calc((100vh - 2 * var(--phone-gap)) * var(--body-ratio)));
+  width: min(98vw, calc((100dvh - 2 * var(--phone-gap)) * var(--body-ratio)));
+  aspect-ratio: var(--body-ratio);
   border-radius: 12% / 5.86%;
   background: linear-gradient(90deg, #55575a, #27282a 4%, #323436 50%, #27282a 96%, #55575a);
   box-shadow: inset 0 0 0 1px #ffffff20;
