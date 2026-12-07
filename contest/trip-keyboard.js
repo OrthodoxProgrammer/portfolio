@@ -10,17 +10,28 @@ const cityStep = getTripStep('city', lettersKeyboard);
 const datesStep = getTripStep('dates', screen.querySelector('.trip-keyboard--numeric'));
 const detailsStep = getTripStep('details', lettersKeyboard, '.trip-details__custom-purpose');
 const ticketsStep = { name: 'tickets', section: screen.querySelector('[data-trip-step="tickets"]') };
-const ticketDetailStep = { name: 'ticket-detail', section: screen.querySelector('[data-trip-step="ticket-detail"]') };
+const returnTicketsStep = { name: 'return-tickets', section: createReturnTicketList(ticketsStep.section) };
+const meetingsSection = screen.querySelector('[data-trip-step="meetings"]');
+const meetingsStep = {
+  name: 'meetings', section: meetingsSection, keyboard: lettersKeyboard,
+  field: meetingsSection.querySelector('.trip-meetings__panel'),
+};
+const hotelsStep = { name: 'hotels', section: screen.querySelector('[data-trip-step="hotels"]'), previous: meetingsStep };
+const hotelDetailStep = {
+  name: 'hotel-detail', section: screen.querySelector('[data-trip-step="hotel-detail"]'), previous: hotelsStep,
+};
+const ticketDetailSection = screen.querySelector('[data-trip-step="ticket-detail"]');
 const ticketTotal = footer.querySelector('.trip-ticket-detail__total');
 const departureDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
-const renderTicketDetail = createTripTicketDetail(ticketDetailStep.section, ticketTotal, departureDate);
+const ticketDetailStep = getTicketDetailStep(ticketsStep, ticketDetailSection, ticketTotal);
+const returnTicketDetailStep = getTicketDetailStep(returnTicketsStep, ticketDetailSection.cloneNode(true), ticketTotal.cloneNode(true));
 const ticketLoading = screen.querySelector('.trip-loading');
+const loadingMessage = ticketLoading.querySelector('.trip-loading__message');
 const loadingSpot = ticketLoading.querySelector('.trip-loading__spot');
 const loadingSweep = ticketLoading.querySelector('.trip-loading__sweep');
-const loadingSound = screen.querySelector('.trip-loading-sound');
 const continueLabels = {
   details: 'Перейти к оформлению',
-  tickets: 'Билеты не нужны',
+  tickets: 'Доберусь самостоятельно',
   'ticket-detail': 'Выбрать этот рейс',
 };
 const dust = createCityDust(cityStep.field.querySelector('.trip-city__dust'), cityStep.input);
@@ -33,6 +44,26 @@ const layoutKey = lettersKeyboard.querySelector('[data-action="numbers"]');
 const emojiKey = lettersKeyboard.querySelector('[data-action="emoji"]');
 const graphemes = new Intl.Segmenter('ru', { granularity: 'grapheme' });
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const meetings = setupTripMeetings(meetingsSection, {
+  onEdit(input) {
+    meetingsStep.input = input;
+    shifted = !input.value;
+    renderKeyboard();
+    openKeyboard();
+  },
+  onSelect: closeKeyboard,
+  reduceMotion,
+});
+const renderHotelDetail = setupTripHotelDetail(hotelDetailStep.section, reduceMotion);
+const hotels = setupTripHotelResults(hotelsStep.section, {
+  reduceMotion,
+  onOpen(offer, dates, opener) {
+    if (activeStep !== hotelsStep || routeAnimation || flow.inert) return;
+    hotelsStep.opener = opener;
+    renderHotelDetail(offer, dates);
+    showStep(hotelDetailStep);
+  },
+});
 
 const layouts = {
   letters: characterKeys.map(key => key.textContent),
@@ -51,8 +82,50 @@ let activeStep = cityStep;
 let routeAnimation = null;
 let pressedPointer = null;
 let calendarRange = null;
-let ticketOpener;
-let ticketListScroll = 0;
+let mountedTicketDetail = ticketDetailStep;
+
+function createReturnTicketList(outboundList) {
+  const section = outboundList.cloneNode(true);
+  section.dataset.tripStep = 'return-tickets';
+  for (const element of section.querySelectorAll('[id]')) element.id += '-return';
+  for (const element of [section, ...section.querySelectorAll('[aria-labelledby]')]) {
+    element.setAttribute('aria-labelledby', `${element.getAttribute('aria-labelledby')}-return`);
+  }
+  section.querySelector('h2').textContent = 'Билет обратно';
+
+  const flights = {
+    aeroflot: { departure: '08:10', arrival: '09:40', airport: 'SVO', label: 'Рейс Аэрофлота' },
+    s7: { departure: '10:45', arrival: '12:15', airport: 'DME', label: 'Рейс S7' },
+  };
+  for (const button of section.querySelectorAll('button[data-ticket]')) {
+    const card = button.closest('.trip-ticket');
+    const stops = card.querySelector('.trip-ticket__stops');
+    if (button.dataset.train) {
+      stops.lastElementChild.textContent = 'Новоясеневская';
+      continue;
+    }
+    const { departure, arrival, airport, label } = flights[button.dataset.ticket];
+    const [departureTime, arrivalTime] = card.querySelectorAll('time');
+    departureTime.textContent = departureTime.dateTime = departure;
+    arrivalTime.textContent = arrivalTime.dateTime = arrival;
+    button.setAttribute('aria-label', `${label} в ${departure}`);
+    stops.lastElementChild.textContent = airport;
+    card.querySelector('.trip-ticket__duration').firstChild.replaceWith('1,5 часа ');
+    card.querySelector('.trip-ticket__price').textContent = '5 737 ₽';
+    card.querySelector('.trip-ticket__badge').textContent = 'Самый быстрый';
+  }
+  outboundList.after(section);
+  return section;
+}
+
+function getTicketDetailStep(list, section, total) {
+  const step = { name: 'ticket-detail', list, section, total };
+  step.render = createTripTicketDetail(section, total, departureDate, () => {
+    footer.hidden = false;
+    updateContinue();
+  });
+  return step;
+}
 
 function getTripStep(name, keyboard, fieldSelector = '.trip-field') {
   const section = screen.querySelector(`[data-trip-step="${name}"]`);
@@ -124,6 +197,7 @@ function openKeyboard() {
 function closeKeyboard() {
   screen.removeAttribute('data-keyboard-open');
   if (activeStep.keyboard) activeStep.keyboard.inert = true;
+  if (activeStep === meetingsStep) meetings.endEditing();
   activeStep.input?.blur();
 }
 
@@ -165,12 +239,16 @@ function focusField() {
 }
 
 function updateContinue() {
-  continueButton.disabled = activeStep !== detailsStep && !activeStep.input?.value.trim();
+  const canConfirmTicket = activeStep.list && !footer.hidden;
+  const canSkipTickets = activeStep === ticketsStep;
+  continueButton.disabled = !canConfirmTicket && !canSkipTickets && activeStep !== detailsStep && !activeStep.input?.value.trim();
 }
 
 function snapshotStep() {
   const snapshot = screen.cloneNode(false);
   const copy = flow.cloneNode(true);
+  if (activeStep === meetingsStep) meetings.copyMapTo(copy);
+  if (activeStep === hotelsStep) hotels.copyTo(copy);
   snapshot.classList.add('trip-screen--snapshot');
   snapshot.setAttribute('aria-hidden', 'true');
   snapshot.inert = true;
@@ -211,73 +289,94 @@ function slideStep(snapshot, back, scrollTop) {
 function showStep(next, back = false) {
   if (next === activeStep || routeAnimation) return;
   dust.stop();
-  const snapshot = (next !== ticketsStep || back) && !reduceMotion.matches && flow.animate ? snapshotStep() : null;
+  const snapshot = ticketLoading.hidden && !reduceMotion.matches && flow.animate ? snapshotStep() : null;
   const scrollTop = activeStep.section.scrollTop;
   closeKeyboard();
   activeStep.section.hidden = true;
   if (activeStep.keyboard) activeStep.keyboard.hidden = true;
   activeStep = next;
   screen.dataset.step = next.name;
+  const isTicketDetail = Boolean(next.list);
+  if (isTicketDetail && mountedTicketDetail !== next) {
+    // Keep each direction's seat controls and fare in its own details view.
+    mountedTicketDetail.section.replaceWith(next.section);
+    mountedTicketDetail.total.replaceWith(next.total);
+    mountedTicketDetail = next;
+  }
   next.section.hidden = false;
   backButton.disabled = next === cityStep;
-  const route = `Москва — ${cityStep.input.value.trim()}`;
-  const dateRange = [detailsStep, ticketsStep, ticketDetailStep].includes(next) ? selectedDateRange() : null;
+  const city = cityStep.input.value.trim();
+  const route = `Москва — ${city}`;
+  const tripSummarySteps = [detailsStep, ticketsStep, returnTicketsStep, meetingsStep, hotelsStep, hotelDetailStep];
+  const dateRange = (isTicketDetail || tripSummarySteps.includes(next)) ? selectedDateRange() : null;
   title.textContent = dateRange ? route : 'Новая командировка';
   routeLabel.textContent = dateRange
     ? describeTripDates(dateRange)
     : next === cityStep ? 'Из Москвы' : route;
   if (next === ticketsStep) {
     next.section.querySelector('.trip-tickets__route').textContent = `${departureDate.format(dateRange[0])} · ${route}`;
-    next.section.scrollTop = back ? ticketListScroll : 0;
+    next.section.scrollTop = back ? next.scrollTop : 0;
   }
-  ticketTotal.hidden = next !== ticketDetailStep;
-  if (next === ticketDetailStep) {
-    title.textContent = 'Билет туда';
-    routeLabel.textContent = shortTripDate.format(dateRange[0]);
-    next.section.scrollTop = 0;
+  if (next === returnTicketsStep) {
+    next.section.querySelector('.trip-tickets__route').textContent = `${departureDate.format(dateRange[1])} · ${city} — Москва`;
+    for (const stops of next.section.querySelectorAll('.trip-ticket__stops')) {
+      const isTrain = stops.closest('.trip-ticket--train');
+      stops.firstElementChild.textContent = !isTrain && city.toLocaleLowerCase('ru') === 'казань' ? 'KZN' : city;
+    }
+    next.section.scrollTop = back ? next.scrollTop : 0;
   }
-  continueButton.textContent = next === ticketDetailStep && ticketOpener.dataset.train
-    ? 'Выбрать места'
-    : continueLabels[next.name] ?? 'Продолжить';
+  mountedTicketDetail.total.hidden = !isTicketDetail;
+  const isTrainDetail = isTicketDetail && Boolean(next.opener.dataset.train);
+  const hasSelectedSeat = isTrainDetail && next.section.querySelector('.trip-ticket-detail__available-places [aria-pressed="true"]');
+  footer.hidden = [returnTicketsStep, hotelsStep, hotelDetailStep].includes(next) || (isTrainDetail && !hasSelectedSeat);
+  if (isTicketDetail) {
+    const isReturn = next === returnTicketDetailStep;
+    title.textContent = isReturn ? 'Билет обратно' : 'Билет туда';
+    routeLabel.textContent = shortTripDate.format(dateRange[isReturn ? 1 : 0]);
+    next.section.scrollTop = back ? next.scrollTop : 0;
+  }
+  continueButton.textContent = isTrainDetail || next === returnTicketDetailStep
+    ? 'Продолжить' : continueLabels[next.name] ?? 'Продолжить';
   updateContinue();
   if (next.keyboard === lettersKeyboard) {
-    shifted = !next.input.value;
+    shifted = !next.input?.value;
     renderKeyboard();
   }
 
   if (next.keyboard) next.keyboard.hidden = false;
+  if (next === meetingsStep) meetings.showMap();
+  if (next === hotelsStep) hotels.showMap();
+  if (next === hotelDetailStep) next.section.querySelector('.trip-hotel-detail__scroll').scrollTop = 0;
   if (next === cityStep || next === datesStep) {
     // Give the newly displayed keyboard its closed position before opening it.
     next.keyboard.getBoundingClientRect();
     focusField();
-  } else if (next === ticketDetailStep) {
-    title.focus({ preventScroll: true });
-  } else if (next === ticketsStep && back) {
-    ticketOpener.focus({ preventScroll: true });
+  } else if (isTicketDetail) {
+    (back ? continueButton : title).focus({ preventScroll: true });
+  } else if (back && next.opener) {
+    next.opener.focus({ preventScroll: true });
   } else if (!flow.inert) {
     next.section.querySelector('h2').focus({ preventScroll: true });
   }
   if (snapshot) slideStep(snapshot, back, scrollTop);
 }
 
-async function showTickets() {
+async function showWithLoading(next, message) {
   if (routeAnimation || !ticketLoading.hidden) return;
   closeKeyboard();
+  loadingMessage.textContent = message;
   ticketLoading.hidden = false;
   flow.inert = true;
   ticketLoading.focus({ preventScroll: true });
 
   const gather = loadingSpot.getAnimations().find(animation => animation.animationName === 'trip-loading-gather');
   if (gather) {
-    loadingSound.currentTime = 0;
-    // Start on the button press so the lead-in in the sound aligns with the reveal.
-    loadingSound.play().catch(() => {});
     await Promise.allSettled([gather.finished]);
   } else {
     await new Promise(resolve => setTimeout(resolve, 600));
   }
 
-  showStep(ticketsStep);
+  showStep(next);
   if (gather && !reduceMotion.matches) {
     ticketLoading.setAttribute('data-revealing', '');
     await Promise.allSettled(loadingSweep.getAnimations().map(animation => animation.finished));
@@ -285,13 +384,12 @@ async function showTickets() {
   ticketLoading.hidden = true;
   ticketLoading.removeAttribute('data-revealing');
   flow.inert = false;
-  ticketsStep.section.querySelector('h2').focus({ preventScroll: true });
+  if (next === meetingsStep) meetings.focusInitial();
+  else next.section.querySelector('h2').focus({ preventScroll: true });
 }
 
 reduceMotion.addEventListener('change', event => {
-  if (!event.matches) return;
-  routeAnimation?.forEach(animation => animation.cancel());
-  loadingSound.pause();
+  if (event.matches) routeAnimation?.forEach(animation => animation.cancel());
 });
 
 for (const { input } of [cityStep, datesStep, detailsStep]) {
@@ -305,6 +403,12 @@ for (const { input } of [cityStep, detailsStep]) {
     if (layout === 'letters') renderKeyboard();
   });
 }
+
+meetingsSection.addEventListener('input', event => {
+  if (event.target !== meetingsStep.input) return;
+  shifted = !event.target.value;
+  if (layout === 'letters') renderKeyboard();
+});
 
 for (const step of [cityStep, datesStep]) {
   const { input, clear } = step;
@@ -353,27 +457,66 @@ datesStep.input.addEventListener('beforeinput', event => {
 });
 
 backButton.addEventListener('click', () => {
-  const previous = { 'ticket-detail': ticketsStep, tickets: detailsStep, details: datesStep, dates: cityStep }[activeStep.name];
+  const previous = activeStep.list ?? activeStep.previous ?? {
+    'return-tickets': ticketDetailStep,
+    tickets: detailsStep, details: datesStep, dates: cityStep,
+  }[activeStep.name];
   if (previous) showStep(previous, true);
 });
 
-ticketsStep.section.addEventListener('click', event => {
-  const button = event.target.closest('[data-ticket]');
-  if (!button || activeStep !== ticketsStep || routeAnimation || flow.inert) return;
-  ticketOpener = button;
-  ticketListScroll = ticketsStep.section.scrollTop;
-  renderTicketDetail(button, selectedDateRange()[0]);
-  showStep(ticketDetailStep);
+meetingsSection.querySelector('.trip-meetings__submit').addEventListener('click', event => {
+  if (activeStep !== meetingsStep || routeAnimation || flow.inert) return;
+  const places = meetings.selectedPlaces();
+  if (!places.length) return;
+  meetingsStep.opener = event.currentTarget;
+  hotels.prepare(selectedDateRange(), places);
+  showWithLoading(hotelsStep, 'Ищем подходящие отели');
 });
 
+for (const detail of [ticketDetailStep, returnTicketDetailStep]) {
+  const { list } = detail;
+  list.section.addEventListener('click', event => {
+    const button = event.target.closest('[data-ticket]');
+    if (!button || activeStep !== list || routeAnimation || flow.inert) return;
+    list.opener = button;
+    list.scrollTop = list.section.scrollTop;
+    const [outboundDate, returnDate] = selectedDateRange();
+    if (detail === ticketDetailStep || detail.opener !== button) {
+      detail.opener = button;
+      if (detail === returnTicketDetailStep) {
+        detail.render(button, returnDate, cityStep.input.value.trim());
+      } else {
+        detail.render(button, outboundDate);
+      }
+    }
+    showStep(detail);
+  });
+}
+
 continueButton.addEventListener('click', () => {
+  if (routeAnimation || flow.inert) return;
+  if (activeStep === ticketDetailStep) {
+    activeStep.scrollTop = activeStep.section.scrollTop;
+    returnTicketDetailStep.opener = null;
+    showWithLoading(returnTicketsStep, 'Подбираем билеты обратно');
+    return;
+  }
+
+  if (activeStep === returnTicketDetailStep || activeStep === ticketsStep) {
+    activeStep.scrollTop = activeStep.section.scrollTop;
+    if (activeStep === ticketsStep) activeStep.opener = continueButton;
+    meetingsStep.previous = activeStep;
+    showWithLoading(meetingsStep, 'Настраиваем поиск отелей');
+    return;
+  }
+
   if (activeStep === cityStep) {
     showStep(datesStep);
     return;
   }
 
   if (activeStep === detailsStep) {
-    showTickets();
+    showWithLoading(ticketsStep, 'Подбираем билеты туда');
     return;
   }
 
@@ -439,6 +582,10 @@ screen.addEventListener('keydown', event => {
   const isSingleLineEnter = event.key === 'Enter' && event.target === activeStep.input && activeStep !== detailsStep;
   if (event.isComposing || (event.key !== 'Escape' && !isSingleLineEnter)) return;
   event.preventDefault();
+  if (isSingleLineEnter && activeStep === meetingsStep) {
+    meetings.selectFirst();
+    return;
+  }
   closeKeyboard();
 });
 
@@ -452,7 +599,8 @@ footer.addEventListener('click', event => {
   if (!key || key.disabled || !activeStep.keyboard?.contains(key)) return;
 
   if (key.dataset.action === 'go') {
-    closeKeyboard();
+    if (activeStep === meetingsStep) meetings.selectFirst();
+    else closeKeyboard();
     return;
   }
 

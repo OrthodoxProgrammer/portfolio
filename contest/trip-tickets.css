@@ -2,6 +2,10 @@
   --tickets-footer-height: calc(116 * var(--unit));
 }
 
+.trip-screen[data-step="return-tickets"] {
+  --tickets-footer-height: calc(20 * var(--unit));
+}
+
 .trip-tickets,
 .trip-ticket-detail {
   flex: 1;
@@ -34,6 +38,10 @@
   overflow-wrap: anywhere;
 }
 
+[data-trip-step="return-tickets"] .trip-tickets__intro .trip-tickets__route {
+  font-size: calc(14 * var(--unit));
+}
+
 .trip-tickets__group {
   margin-top: calc(32 * var(--unit));
 }
@@ -64,6 +72,10 @@
   margin: calc(12 * var(--unit)) 0 0;
   padding: 0;
   list-style: none;
+}
+
+[data-trip-step="return-tickets"] .trip-tickets__list {
+  gap: calc(8 * var(--unit));
 }
 
 .trip-ticket {
@@ -128,6 +140,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+[data-trip-step="return-tickets"] .trip-ticket__stops {
+  gap: calc(4 * var(--unit));
+}
+
+[data-trip-step="return-tickets"] .trip-ticket__stops span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-trip-step="return-tickets"] .trip-ticket__stops span:last-child {
+  flex-shrink: 0;
 }
 
 .trip-ticket__times {
@@ -201,7 +227,8 @@
   background: repeating-linear-gradient(to right, #c2c1be 0 var(--unit), transparent var(--unit) calc(3 * var(--unit)));
 }
 
-.trip-ticket--train .trip-ticket__badge {
+.trip-ticket--train .trip-ticket__badge,
+[data-trip-step="return-tickets"] .trip-ticket__badge:not(.trip-ticket__badge--cheapest) {
   background: rgb(2 173 15 / 16%);
 }
 
@@ -214,5 +241,8 @@
 }
 
 .trip-screen[data-step="tickets"] .trip-continue {
+  /* Match the Figma fills without stacking their transparency on the idle button. */
+  --button-hover: color-mix(in srgb, white 24%, var(--trip-background));
+  --button-active: color-mix(in srgb, white 40%, var(--trip-background));
   background: var(--secondary);
 }

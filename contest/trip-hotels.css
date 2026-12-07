@@ -1,0 +1,622 @@
+.trip-hotels,
+.trip-hotel-detail {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(12 * var(--unit));
+}
+
+.trip-hotel-detail {
+  margin-top: calc(20 * var(--unit));
+}
+
+.trip-hotels .trip-meetings__map::after {
+  content: none;
+}
+
+.trip-screen[data-step="hotels"]:has(.trip-hotels[data-expanded]) .trip-header {
+  visibility: hidden;
+}
+
+.trip-hotels__sheet {
+  --hotel-sheet-peek: calc(344 * var(--unit));
+  --hotel-sheet-full: calc(100% + 112 * var(--unit));
+  --hotel-sheet-rest: var(--hotel-sheet-peek);
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  height: clamp(var(--hotel-sheet-peek), calc(var(--hotel-sheet-rest) + var(--hotel-sheet-drag, 0px)), var(--hotel-sheet-full));
+  padding-top: calc(12 * var(--unit));
+  border-radius: calc(24 * var(--unit)) calc(24 * var(--unit)) 0 0;
+  box-sizing: border-box;
+  background: var(--trip-background);
+}
+
+.trip-hotels[data-expanded] .trip-hotels__sheet {
+  --hotel-sheet-rest: var(--hotel-sheet-full);
+  padding-top: calc(52 * var(--unit));
+  border-radius: 0;
+}
+
+.trip-hotels__sheet-header {
+  position: relative;
+  flex: none;
+  padding: 0 var(--gutter);
+  touch-action: none;
+  user-select: none;
+}
+
+.trip-hotels__sheet-header h2,
+.trip-hotel-detail__intro h2 {
+  font-size: calc(24 * var(--unit));
+  font-weight: 500;
+  line-height: calc(32 * var(--unit));
+  outline: none;
+}
+
+.trip-screen .trip-hotels__toggle {
+  position: absolute;
+  top: calc(-40 * var(--unit));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(64 * var(--unit));
+  height: calc(44 * var(--unit));
+  padding: 0;
+  border-radius: calc(12 * var(--unit));
+  background: transparent;
+  translate: -50% 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.trip-hotels__toggle::before {
+  width: calc(40 * var(--unit));
+  height: calc(4 * var(--unit));
+  border-radius: 99px;
+  background: rgb(255 255 255 / 40%);
+  content: "";
+}
+
+.trip-hotels__toggle img,
+.trip-hotels[data-expanded] .trip-hotels__toggle::before {
+  display: none;
+}
+
+.trip-screen .trip-hotels[data-expanded] .trip-hotels__toggle {
+  top: 0;
+  right: calc(16 * var(--unit));
+  left: auto;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border-radius: calc(16 * var(--unit));
+  background: var(--secondary);
+  translate: none;
+  cursor: pointer;
+}
+
+.trip-hotels[data-expanded] .trip-hotels__toggle img {
+  display: block;
+  width: calc(24 * var(--unit));
+  pointer-events: none;
+}
+
+.trip-hotels__filters {
+  display: flex;
+  flex: none;
+  gap: calc(8 * var(--unit));
+  margin-top: calc(20 * var(--unit));
+  padding: 0 var(--gutter);
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.trip-hotels:not([data-expanded]) .trip-hotels__filters {
+  touch-action: pan-x;
+}
+
+.trip-hotels:not([data-expanded]) .trip-hotels__scroll {
+  touch-action: none;
+}
+
+.trip-screen .trip-hotels__filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: calc(4 * var(--unit));
+  height: calc(32 * var(--unit));
+  padding: 0 calc(12 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  background: var(--secondary);
+  font-size: calc(12 * var(--unit));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trip-screen .trip-hotels__filter[aria-pressed="true"] {
+  background: var(--primary);
+}
+
+.trip-screen .trip-hotels__filter[aria-pressed="false"] img {
+  display: none;
+}
+
+.trip-hotels__filter img {
+  width: calc(16 * var(--unit));
+}
+
+.trip-hotels__scroll,
+.trip-hotel-detail__scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.trip-hotels__scroll {
+  flex: 1;
+  margin-top: calc(12 * var(--unit));
+  padding: 0 var(--gutter) calc(24 * var(--unit));
+}
+
+.trip-hotels__list {
+  display: grid;
+  gap: calc(8 * var(--unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-screen .trip-hotels__card {
+  display: grid;
+  gap: calc(20 * var(--unit));
+  width: 100%;
+  padding: calc(12 * var(--unit)) calc(12 * var(--unit)) calc(20 * var(--unit));
+  border-radius: calc(20 * var(--unit));
+  background: #2e2e2e;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trip-hotels__card-summary,
+.trip-hotels__card-fare {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--unit));
+}
+
+.trip-hotels__card-summary img {
+  flex: none;
+  width: calc(80 * var(--unit));
+  height: calc(80 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  object-fit: cover;
+}
+
+.trip-hotels__card-name,
+.trip-hotels__card-meta {
+  display: block;
+}
+
+.trip-hotels__card-name {
+  max-width: calc(205 * var(--unit));
+  font-size: calc(16 * var(--unit));
+  font-weight: 500;
+  line-height: calc(24 * var(--unit));
+}
+
+.trip-hotels__card-meta {
+  margin-top: calc(4 * var(--unit));
+}
+
+.trip-hotels[data-expanded] .trip-hotels__distance-suffix {
+  display: none;
+}
+
+.trip-hotels__card-fare {
+  justify-content: space-between;
+}
+
+.trip-hotels__price {
+  font-size: calc(22 * var(--unit));
+  font-weight: 500;
+  line-height: calc(22 * var(--unit));
+  white-space: nowrap;
+}
+
+.trip-hotels__card-meta,
+.trip-hotels__rate,
+.trip-hotel-detail__room-info p {
+  color: var(--muted);
+  font-size: calc(12 * var(--unit));
+  line-height: calc(16 * var(--unit));
+}
+
+.trip-hotels__rate {
+  text-align: right;
+}
+
+.trip-screen .trip-hotels__empty {
+  margin-top: calc(16 * var(--unit));
+  color: var(--muted);
+  font-size: calc(14 * var(--unit));
+}
+
+.trip-screen .trip-hotels__pin {
+  min-width: calc(48 * var(--unit));
+  height: calc(28 * var(--unit));
+  padding: calc(6 * var(--unit)) calc(10 * var(--unit));
+  border-radius: 999px;
+  background: #434343;
+  font-size: calc(12 * var(--unit));
+  line-height: calc(16 * var(--unit));
+  cursor: pointer;
+}
+
+.trip-hotels__meeting-pin {
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--unit));
+  height: calc(40 * var(--unit));
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.trip-hotels__meeting-pin img {
+  width: calc(24 * var(--unit));
+}
+
+.trip-hotels button:focus-visible,
+.trip-hotel-detail button:focus-visible {
+  outline: calc(2 * var(--unit)) solid #a5b7ff;
+  outline-offset: calc(-2 * var(--unit));
+}
+
+.trip-hotel-detail__scroll {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--gutter) calc(172 * var(--unit));
+}
+
+.trip-hotel-detail__gallery {
+  display: grid;
+  gap: calc(4 * var(--unit));
+}
+
+.trip-hotel-detail__cover,
+.trip-hotel-detail__thumbnails button,
+.trip-hotel-detail__room-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(12 * var(--unit));
+  background: #333;
+}
+
+.trip-hotel-detail__cover {
+  height: calc(152 * var(--unit));
+}
+
+.trip-hotel-detail__cover img,
+.trip-hotel-detail__room-photo img,
+.trip-hotel-detail__thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trip-hotel-detail__thumbnails:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(4 * var(--unit));
+  grid-auto-rows: calc(70 * var(--unit));
+}
+
+.trip-hotel-detail__thumbnails button {
+  padding: 0;
+  cursor: pointer;
+}
+
+.trip-hotel-detail__thumbnails button:has(.trip-hotel-detail__more-photos) {
+  clip-path: inset(0 round calc(12 * var(--unit)));
+}
+
+.trip-hotel-detail [data-crop] img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 200%;
+  height: 200%;
+  object-fit: fill;
+}
+
+.trip-hotel-detail [data-crop="lobby"] img,
+.trip-hotel-detail [data-crop="restaurant"] img {
+  left: -100%;
+}
+
+.trip-hotel-detail [data-crop="breakfast"] img,
+.trip-hotel-detail [data-crop="restaurant"] img {
+  top: -100%;
+}
+
+.trip-hotel-detail__more-photos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(calc(2 * var(--unit)));
+  font-size: calc(16 * var(--unit));
+}
+
+.trip-hotel-detail__intro {
+  position: relative;
+  margin-top: calc(20 * var(--unit));
+}
+
+.trip-hotel-detail__intro h2 {
+  padding-right: calc(64 * var(--unit));
+}
+
+.trip-hotel-detail__rating {
+  position: absolute;
+  inset: 0 0 auto auto;
+  padding: calc(6 * var(--unit)) calc(16 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  background: #02ad0f;
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-screen .trip-hotel-detail__intro p {
+  margin-top: calc(6 * var(--unit));
+  color: var(--muted);
+  font-size: calc(16 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-hotel-detail__intro p span {
+  white-space: nowrap;
+}
+
+.trip-hotel-detail__tabs {
+  display: flex;
+  gap: calc(16 * var(--unit));
+  margin-top: calc(20 * var(--unit));
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.trip-screen .trip-hotel-detail__tabs button {
+  flex: none;
+  height: calc(44 * var(--unit));
+  padding: 0;
+  border-bottom: calc(2 * var(--unit)) solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(14 * var(--unit));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trip-screen .trip-hotel-detail__tabs [aria-selected="true"] {
+  border-bottom-color: var(--primary);
+  color: var(--text);
+}
+
+.trip-hotel-detail__tab-panel {
+  margin-top: calc(20 * var(--unit));
+  font-size: calc(16 * var(--unit));
+  line-height: calc(24 * var(--unit));
+}
+
+.trip-hotel-detail__about p + p {
+  margin-top: calc(12 * var(--unit));
+}
+
+.trip-hotel-detail__amenities,
+.trip-hotel-detail__reviews {
+  display: grid;
+  gap: calc(12 * var(--unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-hotel-detail__amenities li {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--unit));
+}
+
+.trip-hotel-detail__amenities li::before {
+  flex: none;
+  width: calc(5 * var(--unit));
+  height: calc(5 * var(--unit));
+  border-radius: 50%;
+  background: var(--text);
+  translate: 0 calc(-3 * var(--unit));
+  content: "";
+}
+
+.trip-hotel-review {
+  padding: calc(16 * var(--unit));
+  border-radius: calc(20 * var(--unit));
+  background: #2e2e2e;
+}
+
+.trip-hotel-review__header {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--unit));
+}
+
+.trip-hotel-review__avatar {
+  position: relative;
+  flex: none;
+  width: calc(40 * var(--unit));
+  height: calc(40 * var(--unit));
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+
+.trip-hotel-review__avatar img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 200%;
+  max-width: none;
+  height: 200%;
+}
+
+.trip-hotel-review__avatar:is([data-reviewer="mikhail"], [data-reviewer="timur"]) img {
+  left: -100%;
+}
+
+.trip-hotel-review__avatar:is([data-reviewer="daria"], [data-reviewer="timur"]) img {
+  top: -100%;
+}
+
+.trip-hotel-review__author {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-hotel-review__author h3 {
+  margin: 0;
+  font-size: calc(16 * var(--unit));
+  font-weight: 500;
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-hotel-review__author p {
+  color: var(--muted);
+  font-size: calc(12 * var(--unit));
+  line-height: calc(16 * var(--unit));
+}
+
+.trip-hotel-review__score {
+  flex: none;
+  padding: calc(4 * var(--unit)) calc(8 * var(--unit));
+  border-radius: calc(8 * var(--unit));
+  background: rgb(2 173 15 / 16%);
+  color: #a4e7a5;
+  font-size: calc(13 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-hotel-review dl {
+  display: grid;
+  gap: calc(12 * var(--unit));
+  margin: calc(16 * var(--unit)) 0 0;
+}
+
+.trip-hotel-review dt {
+  color: var(--muted);
+  font-size: calc(13 * var(--unit));
+  line-height: calc(18 * var(--unit));
+}
+
+.trip-hotel-review dd {
+  margin: calc(2 * var(--unit)) 0 0;
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-hotel-detail__room {
+  padding: calc(4 * var(--unit));
+  border-radius: calc(20 * var(--unit));
+  background: #2e2e2e;
+}
+
+.trip-hotel-detail__room-photo {
+  height: calc(168 * var(--unit));
+  border-radius: calc(16 * var(--unit));
+}
+
+.trip-hotel-detail__photo-dots {
+  position: absolute;
+  inset: auto 0 calc(4 * var(--unit));
+  display: flex;
+  justify-content: center;
+}
+
+.trip-screen .trip-hotel-detail__photo-dots button {
+  display: grid;
+  place-items: center;
+  width: calc(12 * var(--unit));
+  height: calc(14 * var(--unit));
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.trip-hotel-detail__photo-dots button::before {
+  width: calc(6 * var(--unit));
+  height: calc(6 * var(--unit));
+  border-radius: 99px;
+  background: rgb(0 0 0 / 42%);
+  content: "";
+}
+
+.trip-screen .trip-hotel-detail__photo-dots button[aria-pressed="true"] {
+  width: calc(24 * var(--unit));
+}
+
+.trip-hotel-detail__photo-dots button[aria-pressed="true"]::before {
+  width: calc(18 * var(--unit));
+  background: #252525;
+}
+
+.trip-hotel-detail__room-info {
+  display: grid;
+  gap: calc(16 * var(--unit));
+  padding: calc(12 * var(--unit)) calc(12 * var(--unit)) calc(16 * var(--unit));
+}
+
+.trip-hotel-detail__room-info h3 {
+  margin: 0 0 calc(4 * var(--unit));
+  font-size: calc(16 * var(--unit));
+  font-weight: 500;
+  line-height: calc(24 * var(--unit));
+}
+
+.trip-hotel-detail__room-info [data-hotel-cancellation] {
+  max-width: calc(192 * var(--unit));
+}
+
+.trip-hotel-detail__footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: calc(10 * var(--unit));
+  padding: calc(12 * var(--unit)) var(--gutter) calc(32 * var(--unit));
+  border-radius: calc(32 * var(--unit)) calc(32 * var(--unit)) 0 0;
+  background: var(--trip-background);
+}
+
+.trip-hotel-detail__footer .trip-hotels__price {
+  font-size: calc(24 * var(--unit));
+  line-height: calc(32 * var(--unit));
+}
+
+.trip-hotel-detail__footer .trip-hotels__rate {
+  text-align: left;
+}
+
+.trip-screen .trip-hotel-detail__choose {
+  height: calc(48 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  background: var(--primary);
+  font-size: calc(15 * var(--unit));
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trip-hotels:not([data-dragging]) .trip-hotels__sheet {
+    transition: height var(--keyboard-transition), padding-top var(--keyboard-transition);
+  }
+}
