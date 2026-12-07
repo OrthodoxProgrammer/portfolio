@@ -1,0 +1,218 @@
+.trip-screen[data-step="tickets"] {
+  --tickets-footer-height: calc(116 * var(--unit));
+}
+
+.trip-tickets,
+.trip-ticket-detail {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(24 * var(--unit));
+  padding: 0 var(--gutter) var(--tickets-footer-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.trip-tickets:focus-visible,
+.trip-ticket-detail:focus-visible {
+  outline: calc(2 * var(--unit)) solid #a5b7ff;
+  outline-offset: calc(-2 * var(--unit));
+}
+
+.trip-tickets__intro h2 {
+  font-size: calc(24 * var(--unit));
+  font-weight: 500;
+  line-height: calc(32 * var(--unit));
+  outline: none;
+}
+
+.trip-tickets__intro .trip-tickets__route {
+  margin-top: calc(8 * var(--unit));
+  color: var(--muted);
+  font-size: calc(16 * var(--unit));
+  line-height: calc(20 * var(--unit));
+  overflow-wrap: anywhere;
+}
+
+.trip-tickets__group {
+  margin-top: calc(32 * var(--unit));
+}
+
+.trip-tickets__group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: calc(4 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-tickets__group-header h3 {
+  margin: 0;
+  font-size: calc(20 * var(--unit));
+  font-weight: 500;
+}
+
+.trip-tickets__group-header span {
+  color: var(--primary);
+  font-size: calc(14 * var(--unit));
+  font-weight: 600;
+}
+
+.trip-tickets__list {
+  display: grid;
+  gap: calc(16 * var(--unit));
+  margin: calc(12 * var(--unit)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-ticket {
+  position: relative;
+  padding: calc(12 * var(--unit)) calc(16 * var(--unit)) calc(20 * var(--unit));
+  border-radius: calc(20 * var(--unit));
+  background: #2e2e2e;
+}
+
+.trip-screen .trip-ticket__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.trip-ticket__open:focus-visible {
+  outline: calc(2 * var(--unit)) solid #a5b7ff;
+  outline-offset: calc(-2 * var(--unit));
+}
+
+.trip-ticket__journey,
+.trip-ticket__fare {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--unit));
+}
+
+.trip-ticket__logo {
+  flex: none;
+  width: calc(32 * var(--unit));
+  height: calc(32 * var(--unit));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.trip-ticket__logo--rail {
+  position: relative;
+  overflow: hidden;
+  background: #bd382f;
+}
+
+.trip-ticket__logo--rail img {
+  position: absolute;
+  top: 13.45%;
+  left: -9.12%;
+  width: 117.79%;
+  height: 72.95%;
+}
+
+.trip-ticket__schedule {
+  display: grid;
+  flex: 0 0 calc(94 * var(--unit));
+  gap: calc(2 * var(--unit));
+  min-width: 0;
+}
+
+.trip-ticket__times,
+.trip-ticket__stops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.trip-ticket__times {
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+  white-space: nowrap;
+}
+
+.trip-ticket__stops,
+.trip-ticket__duration,
+.trip-ticket__luggage {
+  font-size: calc(12 * var(--unit));
+  font-weight: 400;
+  line-height: calc(16 * var(--unit));
+}
+
+.trip-ticket__stops,
+.trip-ticket__duration span,
+.trip-ticket__luggage {
+  color: var(--muted);
+}
+
+.trip-ticket .trip-ticket__duration {
+  margin-inline-start: auto;
+  text-align: right;
+}
+
+.trip-ticket .trip-ticket__luggage {
+  margin-top: calc(12 * var(--unit));
+}
+
+.trip-ticket__luggage span,
+.trip-ticket__badge {
+  color: #02ad0f;
+}
+
+.trip-ticket__fare {
+  margin-top: calc(20 * var(--unit));
+}
+
+.trip-ticket__price {
+  font-size: calc(22 * var(--unit));
+  font-weight: 500;
+  line-height: calc(22 * var(--unit));
+  white-space: nowrap;
+}
+
+.trip-ticket__badge {
+  padding: calc(6 * var(--unit)) calc(12 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  background: rgb(2 173 15 / 8%);
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-ticket__badge--cheapest {
+  background: rgb(82 110 211 / 8%);
+  color: var(--primary);
+}
+
+.trip-ticket--train .trip-ticket__schedule {
+  flex: 1;
+  gap: calc(4 * var(--unit));
+}
+
+.trip-ticket--train .trip-ticket__times span {
+  align-self: flex-end;
+  flex: 1;
+  height: var(--unit);
+  margin: 0 calc(4 * var(--unit)) calc(4 * var(--unit));
+  background: repeating-linear-gradient(to right, #c2c1be 0 var(--unit), transparent var(--unit) calc(3 * var(--unit)));
+}
+
+.trip-ticket--train .trip-ticket__badge {
+  background: rgb(2 173 15 / 16%);
+}
+
+.trip-screen:is([data-step="tickets"], [data-step="ticket-detail"]) .trip-footer {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--tickets-footer-height);
+  border-radius: calc(32 * var(--unit)) calc(32 * var(--unit)) 0 0;
+  background: inherit;
+}
+
+.trip-screen[data-step="tickets"] .trip-continue {
+  background: var(--secondary);
+}

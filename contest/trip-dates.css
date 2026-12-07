@@ -91,6 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-top: calc(16 * var(--unit));
 }
 
 .trip-calendar__navigation button,
@@ -112,25 +113,27 @@
   font-size: calc(24 * var(--unit));
 }
 
-.trip-calendar__hint,
 .trip-calendar__week {
   color: var(--muted);
   font-size: calc(14 * var(--unit));
 }
 
-.trip-calendar__panel .trip-calendar__hint {
-  margin-block: calc(8 * var(--unit)) calc(16 * var(--unit));
-}
-
 .trip-calendar__week,
 .trip-calendar__days {
+  --calendar-cell-gap: calc(2 * var(--unit));
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--calendar-cell-gap);
   text-align: center;
 }
 
 .trip-calendar__week {
   margin-top: calc(8 * var(--unit));
+}
+
+.trip-calendar__days {
+  --range-fill: rgb(108 134 226 / 26%);
+  isolation: isolate;
 }
 
 .trip-calendar__days button:hover {
@@ -142,26 +145,41 @@
   min-height: calc(43 * var(--unit));
 }
 
-.trip-calendar__days button[data-range] {
-  border-radius: 0;
-}
-
 .trip-calendar__days button[data-range="inside"] {
-  background-color: rgb(108 134 226 / 26%);
+  border-radius: 0;
+  background-color: var(--range-fill);
 }
 
 .trip-calendar__days button[data-range]:not([data-range="inside"]) {
+  border-radius: var(--range-radius);
   background-color: var(--primary);
 }
 
-.trip-calendar__days button[data-range="start"] {
-  border-radius: var(--range-radius) 0 0 var(--range-radius);
+.trip-calendar__days button[data-range-join] {
+  position: relative;
 }
 
-.trip-calendar__days button[data-range="end"] {
-  border-radius: 0 var(--range-radius) var(--range-radius) 0;
+.trip-calendar__days button[data-range-join]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--range-fill);
+  pointer-events: none;
+  content: "";
 }
 
-.trip-calendar__days button[data-range="single"] {
-  border-radius: var(--range-radius);
+.trip-calendar__days button[data-range="start"]::before {
+  inset-inline-start: 50%;
+}
+
+.trip-calendar__days button[data-range="inside"]::before {
+  inset-inline-start: 100%;
+}
+
+.trip-calendar__days button[data-range-join]:not([data-range="end"])::before {
+  inset-inline-end: calc(-1 * var(--calendar-cell-gap));
+}
+
+.trip-calendar__days button[data-range="end"]::before {
+  inset-inline-end: 50%;
 }

@@ -11,9 +11,13 @@
   <link rel="stylesheet" href="phone.css" />
   <link rel="stylesheet" href="trip-screen.css" />
   <link rel="stylesheet" href="trip-dates.css" />
+  <link rel="stylesheet" href="trip-tickets.css" />
+  <link rel="stylesheet" href="trip-ticket-detail.css" />
+  <link rel="stylesheet" href="trip-loading.css" />
   <script src="trip-city-dust.js" defer></script>
   <script src="trip-sheet.js" defer></script>
   <script src="trip-details.js" defer></script>
+  <script src="trip-ticket-detail.js" defer></script>
   <script src="trip-dates.js" defer></script>
   <script src="trip-keyboard.js" defer></script>
 </head>
@@ -40,7 +44,7 @@
                   <img src="assets/arrow-left.svg" alt="" />
                 </button>
                 <div class="trip-title">
-                  <h1>Новая командировка</h1>
+                  <h1 id="trip-route-title" tabindex="-1">Новая командировка</h1>
                   <p>Из Москвы</p>
                 </div>
               </header>
@@ -100,7 +104,7 @@
                     </div>
                     <label class="trip-details__custom-purpose" hidden>
                       <span>Укажите цель</span>
-                      <textarea name="custom-purpose" placeholder=" "></textarea>
+                      <textarea name="custom-purpose" inputmode="none" placeholder=" "></textarea>
                     </label>
                   </div>
                   <div>
@@ -117,7 +121,154 @@
                 </div>
               </section>
 
+              <section class="trip-tickets" data-trip-step="tickets" aria-labelledby="trip-tickets-heading" tabindex="0" hidden>
+                <header class="trip-tickets__intro">
+                  <h2 id="trip-tickets-heading" tabindex="-1">Билет туда</h2>
+                  <p class="trip-tickets__route"></p>
+                </header>
+
+                <section class="trip-tickets__group" aria-labelledby="trip-flights-heading">
+                  <header class="trip-tickets__group-header">
+                    <h3 id="trip-flights-heading">Самолетом</h3>
+                    <span>Все</span>
+                  </header>
+                  <ul class="trip-tickets__list">
+                    <li class="trip-ticket">
+                      <div class="trip-ticket__journey">
+                        <img class="trip-ticket__logo" src="assets/flight-aeroflot.png" alt="Аэрофлот" />
+                        <div class="trip-ticket__schedule">
+                          <div class="trip-ticket__times"><time>15:55</time><span aria-hidden="true">—</span><time>17:30</time></div>
+                          <div class="trip-ticket__stops"><span>SVO</span><span>KZN</span></div>
+                        </div>
+                        <p class="trip-ticket__duration">1 ч 35 м <span>/</span> Прямой</p>
+                      </div>
+                      <p class="trip-ticket__luggage"><span>Багаж 20 кг</span> · ручная кладь 10 кг</p>
+                      <div class="trip-ticket__fare">
+                        <span class="trip-ticket__price">6 400 ₽</span>
+                        <span class="trip-ticket__badge">Самый быстрый</span>
+                      </div>
+                      <button class="trip-ticket__open" type="button" data-ticket="aeroflot" aria-label="Рейс Аэрофлота в 15:55"></button>
+                    </li>
+                    <li class="trip-ticket">
+                      <div class="trip-ticket__journey">
+                        <img class="trip-ticket__logo" src="assets/flight-s7.png" alt="S7 Airlines" />
+                        <div class="trip-ticket__schedule">
+                          <div class="trip-ticket__times"><time datetime="07:55">7:55</time><span aria-hidden="true">—</span><time datetime="09:30">9:30</time></div>
+                          <div class="trip-ticket__stops"><span>SVO</span><span>KZN</span></div>
+                        </div>
+                        <p class="trip-ticket__duration">1,5 часа <span>/</span> Прямой</p>
+                      </div>
+                      <p class="trip-ticket__luggage">Без багажа · ручная кладь 10 кг</p>
+                      <div class="trip-ticket__fare">
+                        <span class="trip-ticket__price">5 737 ₽</span>
+                        <span class="trip-ticket__badge trip-ticket__badge--cheapest">Самый дешевый</span>
+                      </div>
+                      <button class="trip-ticket__open" type="button" data-ticket="s7" aria-label="Рейс S7 в 7:55"></button>
+                    </li>
+                  </ul>
+                </section>
+
+                <section class="trip-tickets__group" aria-labelledby="trip-trains-heading">
+                  <header class="trip-tickets__group-header">
+                    <h3 id="trip-trains-heading">Поездом</h3>
+                    <span>Все</span>
+                  </header>
+                  <ul class="trip-tickets__list">
+                    <li class="trip-ticket trip-ticket--train">
+                      <div class="trip-ticket__journey">
+                        <div class="trip-ticket__logo trip-ticket__logo--rail">
+                          <img src="assets/railway-rzd.png" alt="РЖД" />
+                        </div>
+                        <div class="trip-ticket__schedule">
+                          <div class="trip-ticket__times"><time>02:55</time><span aria-hidden="true"></span><time>07:40</time></div>
+                          <div class="trip-ticket__stops"><span>Новоясеневская</span><span>Казань</span></div>
+                        </div>
+                      </div>
+                      <div class="trip-ticket__fare">
+                        <span class="trip-ticket__price">5 737 ₽</span>
+                        <span class="trip-ticket__badge">Прибытие утром</span>
+                      </div>
+                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="130Х" aria-label="Поезд РЖД в 02:55"></button>
+                    </li>
+                    <li class="trip-ticket trip-ticket--train">
+                      <div class="trip-ticket__journey">
+                        <div class="trip-ticket__logo trip-ticket__logo--rail">
+                          <img src="assets/railway-rzd.png" alt="РЖД" />
+                        </div>
+                        <div class="trip-ticket__schedule">
+                          <div class="trip-ticket__times"><time datetime="07:40">7:40</time><span aria-hidden="true"></span><time>14:20</time></div>
+                          <div class="trip-ticket__stops"><span>Новоясеневская</span><span>Казань</span></div>
+                        </div>
+                      </div>
+                      <div class="trip-ticket__fare"><span class="trip-ticket__price">5 737 ₽</span></div>
+                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="056М" aria-label="Поезд РЖД в 7:40"></button>
+                    </li>
+                  </ul>
+                </section>
+              </section>
+
+              <section class="trip-ticket-detail" data-trip-step="ticket-detail" aria-labelledby="trip-route-title" tabindex="0" hidden>
+                <div class="trip-ticket-detail__card">
+                  <div class="trip-ticket-detail__carrier">
+                    <div class="trip-ticket-detail__logo"></div>
+                    <div>
+                      <p class="trip-ticket-detail__headline" data-ticket-carrier></p>
+                      <p class="trip-ticket-detail__caption" data-ticket-passenger></p>
+                    </div>
+                  </div>
+                  <div class="trip-ticket-detail__divider" aria-hidden="true"></div>
+                  <div class="trip-ticket-detail__route">
+                    <div class="trip-ticket-detail__stop" data-ticket-time>
+                      <p class="trip-ticket-detail__headline"></p>
+                      <p class="trip-ticket-detail__caption"></p>
+                    </div>
+                    <img class="trip-ticket-detail__timeline" src="assets/trip-ticket-timeline.svg" alt="" />
+                    <div class="trip-ticket-detail__stop" data-ticket-place>
+                      <p class="trip-ticket-detail__headline"></p>
+                      <p class="trip-ticket-detail__caption"></p>
+                    </div>
+                    <div class="trip-ticket-detail__stop" data-ticket-time>
+                      <p class="trip-ticket-detail__headline"></p>
+                      <p class="trip-ticket-detail__caption"></p>
+                    </div>
+                    <div class="trip-ticket-detail__stop" data-ticket-place>
+                      <p class="trip-ticket-detail__headline"></p>
+                      <p class="trip-ticket-detail__caption"></p>
+                    </div>
+                  </div>
+                  <div class="trip-ticket-detail__journey-note trip-ticket-detail__stop">
+                    <p class="trip-ticket-detail__headline"></p>
+                    <p class="trip-ticket-detail__caption"></p>
+                  </div>
+                </div>
+                <section class="trip-ticket-detail__terms" aria-labelledby="trip-ticket-terms-title">
+                  <h2 class="trip-ticket-detail__title" id="trip-ticket-terms-title">Условия тарифа</h2>
+                  <dl class="trip-ticket-detail__card trip-ticket-detail__term-list"></dl>
+                </section>
+                <section class="trip-ticket-detail__terms" aria-labelledby="trip-train-stops-title" hidden>
+                  <h2 class="trip-ticket-detail__title" id="trip-train-stops-title">Остановки по маршруту</h2>
+                  <div class="trip-ticket-detail__card trip-ticket-detail__stops-card">
+                    <table class="trip-ticket-detail__stops" aria-labelledby="trip-train-stops-title">
+                      <thead>
+                        <tr><th scope="col">Станция</th><th scope="col">Прибытие</th><th scope="col">Стоянка</th><th scope="col">Отправление</th></tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </section>
+                <section class="trip-ticket-detail__terms" aria-labelledby="trip-train-seats-title" hidden>
+                  <h2 class="trip-ticket-detail__title" id="trip-train-seats-title">Места в поезде</h2>
+                  <ul class="trip-ticket-detail__card trip-ticket-detail__seats"></ul>
+                </section>
+              </section>
+
               <div class="trip-footer">
+                <div class="trip-ticket-detail__total" hidden>
+                  <p class="trip-ticket-detail__title"></p>
+                  <p class="trip-ticket-detail__caption">
+                    <s data-ticket-old-fare hidden></s><span data-ticket-fare-note></span>
+                  </p>
+                </div>
                 <button class="trip-continue trip-primary" type="button" disabled>Продолжить</button>
                 <div class="trip-keyboard trip-keyboard--letters" role="group" aria-label="Экранная клавиатура" inert>
                   <div class="trip-keyboard__keys">
@@ -186,7 +337,6 @@
                     <img src="assets/sheet-clear.svg" alt="" />
                   </button>
                 </header>
-                <p class="trip-calendar__hint" aria-live="polite"></p>
                 <div class="trip-calendar__navigation">
                   <button type="button" data-month-offset="-1" aria-label="Предыдущий месяц">‹</button>
                   <p class="trip-calendar__month" aria-live="polite"></p>
@@ -219,6 +369,16 @@
                 </div>
               </section>
             </div>
+            <div class="trip-loading" role="status" tabindex="-1" hidden>
+              <span class="trip-loading__sweep" aria-hidden="true">
+                <span class="trip-loading__spot"></span>
+              </span>
+              <p class="trip-loading__status">
+                <img class="trip-loading__spinner" src="assets/trip-loading-spinner.svg" alt="" />
+                Подбираем билеты
+              </p>
+            </div>
+            <audio class="trip-loading-sound" src="assets/trip-loading-sound.m4a" preload="auto" hidden></audio>
             <div class="trip-home-indicator" aria-hidden="true"></div>
           </div>
         </div>

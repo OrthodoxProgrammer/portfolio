@@ -97,7 +97,6 @@ function describeTripDates(range) {
 
 function createTripCalendar(calendar, flow, trigger, onChoose) {
   const monthLabel = calendar.querySelector('.trip-calendar__month');
-  const hint = calendar.querySelector('.trip-calendar__hint');
   const days = calendar.querySelector('.trip-calendar__days');
   const monthName = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' });
   const fullDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
@@ -112,16 +111,16 @@ function createTripCalendar(calendar, flow, trigger, onChoose) {
 
   function showRange() {
     const hasRange = Boolean(end);
-    hint.textContent = hasRange
-      ? `С ${shortTripDate.format(start)} по ${shortTripDate.format(end)}`
-      : start ? `С ${shortTripDate.format(start)} · выберите дату окончания` : 'Выберите дату начала поездки';
-
     for (const button of days.children) {
       const date = new Date(month.getFullYear(), month.getMonth(), Number(button.dataset.day));
       const isStart = date.getTime() === start?.getTime();
       const isEnd = date.getTime() === end?.getTime();
       const inRange = isStart || isEnd || (hasRange && date > start && date < end);
+      const weekday = date.getDay();
+      const joinsNext = hasRange && inRange && !isEnd && weekday !== 0 && button.nextElementSibling;
+      const joinsPrevious = isEnd && !isStart && weekday !== 1 && button.previousElementSibling;
       button.setAttribute('aria-pressed', String(inRange));
+      button.toggleAttribute('data-range-join', Boolean(joinsNext || joinsPrevious));
       if (isStart && isEnd) button.dataset.range = 'single';
       else if (isStart) button.dataset.range = 'start';
       else if (isEnd) button.dataset.range = 'end';

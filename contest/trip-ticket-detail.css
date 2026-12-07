@@ -1,0 +1,184 @@
+.trip-screen[data-step="ticket-detail"] {
+  --tickets-footer-height: calc(152 * var(--unit));
+  --continue-height: calc(48 * var(--unit));
+  --closed-button-bottom: calc(40 * var(--unit));
+}
+
+.trip-screen[data-step="ticket-detail"] .trip-title {
+  transform: translateX(calc(0.5 * var(--unit)));
+}
+
+.trip-screen[data-step="ticket-detail"] .trip-title h1:focus {
+  outline: none;
+}
+
+.trip-ticket-detail {
+  padding-bottom: calc(var(--tickets-footer-height) + 24 * var(--unit));
+}
+
+.trip-ticket-detail__card {
+  display: grid;
+  gap: calc(12 * var(--unit));
+  padding: calc(12 * var(--unit)) calc(16 * var(--unit));
+  border-radius: calc(20 * var(--unit));
+  background: #2e2e2e;
+}
+
+.trip-ticket-detail__carrier {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--unit));
+}
+
+.trip-ticket-detail__headline {
+  font-size: calc(16 * var(--unit));
+  font-weight: 500;
+  line-height: calc(24 * var(--unit));
+}
+
+.trip-ticket-detail__caption {
+  color: var(--muted);
+  font-size: calc(12 * var(--unit));
+  font-weight: 400;
+  line-height: calc(16 * var(--unit));
+}
+
+.trip-ticket-detail__divider {
+  height: var(--unit);
+  background: rgb(255 255 255 / 10%);
+}
+
+.trip-ticket-detail__route {
+  display: grid;
+  grid-template-columns: calc(70 * var(--unit)) calc(12 * var(--unit)) minmax(0, 1fr);
+  gap: calc(24 * var(--unit)) calc(12 * var(--unit));
+}
+
+.trip-ticket-detail__timeline {
+  grid-area: 1 / 2 / span 2;
+  width: calc(12 * var(--unit));
+  height: auto;
+}
+
+.trip-ticket-detail__stop {
+  display: grid;
+  align-content: start;
+  gap: calc(4 * var(--unit));
+}
+
+.trip-ticket-detail__route .trip-ticket-detail__caption {
+  color: rgb(255 255 255 / 64%);
+}
+
+.trip-ticket-detail__journey-note {
+  margin-top: calc(8 * var(--unit));
+}
+
+.trip-ticket-detail__terms {
+  margin-top: calc(20 * var(--unit));
+}
+
+.trip-ticket-detail__title {
+  font-size: calc(22 * var(--unit));
+  font-weight: 500;
+  line-height: calc(22 * var(--unit));
+}
+
+.trip-ticket-detail__term-list {
+  gap: calc(16 * var(--unit));
+  margin: calc(12 * var(--unit)) 0 0;
+  padding: calc(16 * var(--unit));
+}
+
+.trip-ticket-detail__term-list dd {
+  margin: 0;
+}
+
+.trip-ticket-detail__term--separated {
+  padding-top: calc(16 * var(--unit));
+  border-top: var(--unit) solid rgb(255 255 255 / 10%);
+}
+
+.trip-ticket-detail__stops-card,
+.trip-ticket-detail__seats {
+  margin: calc(12 * var(--unit)) 0 0;
+}
+
+.trip-ticket-detail__stops {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(12 * var(--unit));
+  line-height: calc(16 * var(--unit));
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-ticket-detail__stops :is(th, td) {
+  padding: calc(8 * var(--unit)) 0;
+}
+
+.trip-ticket-detail__stops :is(th, td):not(:first-child) {
+  padding-inline-start: calc(4 * var(--unit));
+  text-align: right;
+  white-space: nowrap;
+}
+
+.trip-ticket-detail__stops thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.trip-ticket-detail__stops tbody tr {
+  border-top: var(--unit) solid rgb(255 255 255 / 10%);
+}
+
+.trip-ticket-detail__stops tbody th {
+  font-size: calc(14 * var(--unit));
+  font-weight: 500;
+}
+
+.trip-ticket-detail__seats {
+  gap: 0;
+  list-style: none;
+}
+
+.trip-ticket-detail__seat {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: calc(12 * var(--unit));
+  padding-block: calc(12 * var(--unit));
+}
+
+.trip-ticket-detail__seat:first-child {
+  padding-top: 0;
+}
+
+.trip-ticket-detail__seat:last-child {
+  padding-bottom: 0;
+}
+
+.trip-ticket-detail__seat + .trip-ticket-detail__seat {
+  border-top: var(--unit) solid rgb(255 255 255 / 10%);
+}
+
+.trip-ticket-detail__seat--sold-out .trip-ticket-detail__headline {
+  color: var(--muted);
+}
+
+.trip-ticket-detail__seat-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.trip-ticket-detail__total {
+  margin: calc(12 * var(--unit)) var(--gutter) 0;
+}
+
+.trip-screen .trip-ticket-detail__total .trip-ticket-detail__caption {
+  margin-top: calc(2 * var(--unit));
+}
+
+.trip-ticket-detail__total [data-ticket-old-fare] {
+  margin-inline-end: calc(6 * var(--unit));
+}

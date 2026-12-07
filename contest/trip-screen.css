@@ -46,6 +46,7 @@
   --icon-button-size: calc(48 * var(--unit));
   --keyboard-height: calc(291 * var(--unit));
   --keyboard-gap: calc(12 * var(--unit));
+  --continue-height: calc(56 * var(--unit));
   --closed-button-bottom: calc(34 * var(--unit));
   --keyboard-transition: 320ms cubic-bezier(0.25, 0.1, 0.25, 1);
   --system-text: "Trip SF Text", -apple-system, system-ui, sans-serif;
@@ -329,24 +330,24 @@
 .trip-screen .trip-continue {
   position: absolute;
   inset: auto var(--gutter) var(--closed-button-bottom);
-  height: calc(56 * var(--unit));
+  height: var(--continue-height);
   background: var(--primary);
   font-size: calc(15 * var(--unit));
   line-height: calc(24 * var(--unit));
   -webkit-tap-highlight-color: transparent;
 }
 
-.trip-screen[data-step="details"] {
+.trip-screen:is([data-step="details"], [data-step="tickets"]) {
   --closed-button-bottom: calc(36 * var(--unit));
 }
 
-.trip-screen[data-step="details"] .trip-title h1 {
+.trip-screen:is([data-step="details"], [data-step="tickets"]) .trip-title h1 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.trip-screen[data-step="details"] .trip-home-indicator {
+.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="ticket-detail"]) .trip-home-indicator {
   width: calc(96 * var(--unit));
   height: calc(4 * var(--unit));
   bottom: calc(8 * var(--unit));
@@ -355,6 +356,13 @@
 
 .trip-details {
   margin: calc(54 * var(--unit)) var(--gutter) 0;
+}
+
+.trip-screen[data-keyboard-open] .trip-details {
+  min-height: 0;
+  margin-bottom: calc(var(--keyboard-height) + var(--keyboard-gap) + var(--continue-height) + 8 * var(--unit));
+  overflow: auto;
+  scrollbar-width: none;
 }
 
 .trip-details h2 {
@@ -373,6 +381,10 @@
   display: grid;
   gap: calc(32 * var(--unit));
   margin-top: calc(22 * var(--unit));
+}
+
+.trip-details__fields:has([data-picker="purpose"][data-filled] + .trip-details__custom-purpose[hidden]) {
+  row-gap: calc(12 * var(--unit));
 }
 
 .trip-details__select,

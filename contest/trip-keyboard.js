@@ -8,7 +8,21 @@ const footer = screen.querySelector('.trip-footer');
 const lettersKeyboard = screen.querySelector('.trip-keyboard--letters');
 const cityStep = getTripStep('city', lettersKeyboard);
 const datesStep = getTripStep('dates', screen.querySelector('.trip-keyboard--numeric'));
-const detailsStep = { name: 'details', section: screen.querySelector('[data-trip-step="details"]') };
+const detailsStep = getTripStep('details', lettersKeyboard, '.trip-details__custom-purpose');
+const ticketsStep = { name: 'tickets', section: screen.querySelector('[data-trip-step="tickets"]') };
+const ticketDetailStep = { name: 'ticket-detail', section: screen.querySelector('[data-trip-step="ticket-detail"]') };
+const ticketTotal = footer.querySelector('.trip-ticket-detail__total');
+const departureDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+const renderTicketDetail = createTripTicketDetail(ticketDetailStep.section, ticketTotal, departureDate);
+const ticketLoading = screen.querySelector('.trip-loading');
+const loadingSpot = ticketLoading.querySelector('.trip-loading__spot');
+const loadingSweep = ticketLoading.querySelector('.trip-loading__sweep');
+const loadingSound = screen.querySelector('.trip-loading-sound');
+const continueLabels = {
+  details: 'Перейти к оформлению',
+  tickets: 'Билеты не нужны',
+  'ticket-detail': 'Выбрать этот рейс',
+};
 const dust = createCityDust(cityStep.field.querySelector('.trip-city__dust'), cityStep.input);
 const suggestions = cityStep.section.querySelector('.trip-suggestions');
 const dateError = datesStep.section.querySelector('.trip-dates-error');
@@ -37,13 +51,15 @@ let activeStep = cityStep;
 let routeAnimation = null;
 let pressedPointer = null;
 let calendarRange = null;
+let ticketOpener;
+let ticketListScroll = 0;
 
-function getTripStep(name, keyboard) {
+function getTripStep(name, keyboard, fieldSelector = '.trip-field') {
   const section = screen.querySelector(`[data-trip-step="${name}"]`);
-  const field = section.querySelector('.trip-field');
+  const field = section.querySelector(fieldSelector);
   return {
     name, section, field, keyboard,
-    input: field.querySelector('input'),
+    input: field.querySelector('input, textarea'),
     caret: field.querySelector('.trip-field__caret'),
     clear: field.querySelector('.trip-field__clear'),
     measurement: field.querySelector('.trip-field__measure'),
@@ -78,7 +94,7 @@ function renderKeyboard() {
 
 function updateCaret() {
   const { field, input, caret, measurement } = activeStep;
-  if (!input) return;
+  if (!caret) return;
   const { value, selectionStart, selectionEnd } = input;
   caret.hidden = selectionStart !== selectionEnd;
   if (!value) {
@@ -149,7 +165,7 @@ function focusField() {
 }
 
 function updateContinue() {
-  continueButton.disabled = !activeStep.input?.value.trim();
+  continueButton.disabled = activeStep !== detailsStep && !activeStep.input?.value.trim();
 }
 
 function snapshotStep() {
@@ -171,10 +187,10 @@ function snapshotStep() {
   return snapshot;
 }
 
-function slideStep(snapshot, back) {
+function slideStep(snapshot, back, scrollTop) {
   screen.append(snapshot);
+  if (scrollTop) snapshot.querySelector('[data-trip-step]:not([hidden])').scrollTop = scrollTop;
   flow.setAttribute('data-sliding', '');
-  // The destination is above the city screen in both directions.
   if (!back) flow.style.zIndex = '1';
 
   const timing = { duration: 360, easing: 'cubic-bezier(0.25, 0.75, 0.25, 1)', fill: 'both' };
@@ -195,7 +211,8 @@ function slideStep(snapshot, back) {
 function showStep(next, back = false) {
   if (next === activeStep || routeAnimation) return;
   dust.stop();
-  const snapshot = !reduceMotion.matches && flow.animate ? snapshotStep() : null;
+  const snapshot = (next !== ticketsStep || back) && !reduceMotion.matches && flow.animate ? snapshotStep() : null;
+  const scrollTop = activeStep.section.scrollTop;
   closeKeyboard();
   activeStep.section.hidden = true;
   if (activeStep.keyboard) activeStep.keyboard.hidden = true;
@@ -204,36 +221,96 @@ function showStep(next, back = false) {
   next.section.hidden = false;
   backButton.disabled = next === cityStep;
   const route = `Москва — ${cityStep.input.value.trim()}`;
-  title.textContent = next === detailsStep ? route : 'Новая командировка';
-  routeLabel.textContent = next === detailsStep
-    ? describeTripDates(selectedDateRange())
+  const dateRange = [detailsStep, ticketsStep, ticketDetailStep].includes(next) ? selectedDateRange() : null;
+  title.textContent = dateRange ? route : 'Новая командировка';
+  routeLabel.textContent = dateRange
+    ? describeTripDates(dateRange)
     : next === cityStep ? 'Из Москвы' : route;
+  if (next === ticketsStep) {
+    next.section.querySelector('.trip-tickets__route').textContent = `${departureDate.format(dateRange[0])} · ${route}`;
+    next.section.scrollTop = back ? ticketListScroll : 0;
+  }
+  ticketTotal.hidden = next !== ticketDetailStep;
+  if (next === ticketDetailStep) {
+    title.textContent = 'Билет туда';
+    routeLabel.textContent = shortTripDate.format(dateRange[0]);
+    next.section.scrollTop = 0;
+  }
+  continueButton.textContent = next === ticketDetailStep && ticketOpener.dataset.train
+    ? 'Выбрать места'
+    : continueLabels[next.name] ?? 'Продолжить';
   updateContinue();
+  if (next.keyboard === lettersKeyboard) {
+    shifted = !next.input.value;
+    renderKeyboard();
+  }
 
-  if (next.keyboard) {
-    next.keyboard.hidden = false;
+  if (next.keyboard) next.keyboard.hidden = false;
+  if (next === cityStep || next === datesStep) {
     // Give the newly displayed keyboard its closed position before opening it.
     next.keyboard.getBoundingClientRect();
     focusField();
-  } else {
+  } else if (next === ticketDetailStep) {
+    title.focus({ preventScroll: true });
+  } else if (next === ticketsStep && back) {
+    ticketOpener.focus({ preventScroll: true });
+  } else if (!flow.inert) {
     next.section.querySelector('h2').focus({ preventScroll: true });
   }
-  if (snapshot) slideStep(snapshot, back);
+  if (snapshot) slideStep(snapshot, back, scrollTop);
+}
+
+async function showTickets() {
+  if (routeAnimation || !ticketLoading.hidden) return;
+  closeKeyboard();
+  ticketLoading.hidden = false;
+  flow.inert = true;
+  ticketLoading.focus({ preventScroll: true });
+
+  const gather = loadingSpot.getAnimations().find(animation => animation.animationName === 'trip-loading-gather');
+  if (gather) {
+    loadingSound.currentTime = 0;
+    // Start on the button press so the lead-in in the sound aligns with the reveal.
+    loadingSound.play().catch(() => {});
+    await Promise.allSettled([gather.finished]);
+  } else {
+    await new Promise(resolve => setTimeout(resolve, 600));
+  }
+
+  showStep(ticketsStep);
+  if (gather && !reduceMotion.matches) {
+    ticketLoading.setAttribute('data-revealing', '');
+    await Promise.allSettled(loadingSweep.getAnimations().map(animation => animation.finished));
+  }
+  ticketLoading.hidden = true;
+  ticketLoading.removeAttribute('data-revealing');
+  flow.inert = false;
+  ticketsStep.section.querySelector('h2').focus({ preventScroll: true });
 }
 
 reduceMotion.addEventListener('change', event => {
-  if (event.matches) routeAnimation?.forEach(animation => animation.cancel());
+  if (!event.matches) return;
+  routeAnimation?.forEach(animation => animation.cancel());
+  loadingSound.pause();
 });
+
+for (const { input } of [cityStep, datesStep, detailsStep]) {
+  input.addEventListener('focus', openKeyboard);
+  input.addEventListener('click', openKeyboard);
+}
+
+for (const { input } of [cityStep, detailsStep]) {
+  input.addEventListener('input', () => {
+    shifted = !input.value;
+    if (layout === 'letters') renderKeyboard();
+  });
+}
 
 for (const step of [cityStep, datesStep]) {
   const { input, clear } = step;
-  input.addEventListener('focus', openKeyboard);
-  input.addEventListener('click', openKeyboard);
   input.addEventListener('input', () => {
     if (step === cityStep) {
       dust.stop();
-      shifted = !input.value;
-      if (layout === 'letters') renderKeyboard();
     } else {
       normalizeTripDateInput(input);
       if (calendarRange && formatTripDateRange(calendarRange) !== input.value) calendarRange = null;
@@ -275,10 +352,28 @@ datesStep.input.addEventListener('beforeinput', event => {
   editDates(data ?? '', event.inputType, direction);
 });
 
-backButton.addEventListener('click', () => showStep(activeStep === detailsStep ? datesStep : cityStep, true));
+backButton.addEventListener('click', () => {
+  const previous = { 'ticket-detail': ticketsStep, tickets: detailsStep, details: datesStep, dates: cityStep }[activeStep.name];
+  if (previous) showStep(previous, true);
+});
+
+ticketsStep.section.addEventListener('click', event => {
+  const button = event.target.closest('[data-ticket]');
+  if (!button || activeStep !== ticketsStep || routeAnimation || flow.inert) return;
+  ticketOpener = button;
+  ticketListScroll = ticketsStep.section.scrollTop;
+  renderTicketDetail(button, selectedDateRange()[0]);
+  showStep(ticketDetailStep);
+});
+
 continueButton.addEventListener('click', () => {
   if (activeStep === cityStep) {
     showStep(datesStep);
+    return;
+  }
+
+  if (activeStep === detailsStep) {
+    showTickets();
     return;
   }
 
@@ -341,7 +436,8 @@ screen.addEventListener('focusout', event => {
 });
 
 screen.addEventListener('keydown', event => {
-  if (event.isComposing || (event.key !== 'Escape' && !(event.key === 'Enter' && event.target === activeStep.input))) return;
+  const isSingleLineEnter = event.key === 'Enter' && event.target === activeStep.input && activeStep !== detailsStep;
+  if (event.isComposing || (event.key !== 'Escape' && !isSingleLineEnter)) return;
   event.preventDefault();
   closeKeyboard();
 });

@@ -1,0 +1,139 @@
+.trip-loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  place-items: center;
+  overflow: clip;
+  outline: none;
+}
+
+.trip-loading:not([hidden]) {
+  display: grid;
+}
+
+.trip-loading:not([data-revealing]) {
+  background: rgb(20 20 20 / 78%);
+  backdrop-filter: blur(calc(7 * var(--unit)));
+}
+
+.trip-loading__sweep {
+  --reveal-feather: calc(100 * var(--unit));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.trip-loading[data-revealing] .trip-loading__sweep::before {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--reveal-feather));
+  background: rgb(20 20 20 / 94%);
+  mask-image: linear-gradient(#000 calc(100% - var(--reveal-feather)), transparent);
+  content: "";
+}
+
+.trip-loading__spot {
+  position: absolute;
+  inset: auto -28% calc(-176 * var(--unit));
+  height: calc(460 * var(--unit));
+  pointer-events: none;
+}
+
+.trip-loading__spot::before,
+.trip-loading__spot::after {
+  position: absolute;
+  inset: 0;
+  filter: blur(calc(22 * var(--unit)));
+  content: "";
+}
+
+.trip-loading__spot::before {
+  --drift-x: calc(18 * var(--unit));
+  --drift-y: calc(-12 * var(--unit));
+  background:
+    radial-gradient(ellipse calc(210 * var(--unit)) calc(154 * var(--unit)) at 34% 55%, var(--primary) 12%, rgb(82 110 211 / 92%) 40%, transparent),
+    radial-gradient(ellipse calc(166 * var(--unit)) calc(136 * var(--unit)) at 43% 64%, #9864d8 10%, transparent);
+}
+
+.trip-loading__spot::after {
+  --drift-x: calc(-14 * var(--unit));
+  --drift-y: calc(10 * var(--unit));
+  background:
+    radial-gradient(ellipse calc(135 * var(--unit)) calc(134 * var(--unit)) at 70% 55%, rgb(255 225 193 / 92%) 9%, rgb(237 159 99 / 64%) 44%, transparent),
+    radial-gradient(ellipse calc(142 * var(--unit)) calc(135 * var(--unit)) at 56% 63%, rgb(243 157 208 / 85%) 10%, transparent);
+}
+
+.trip-screen .trip-loading__status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--unit));
+  color: var(--text);
+  font-size: calc(16 * var(--unit));
+  font-weight: 450;
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-loading__spinner {
+  width: calc(24 * var(--unit));
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trip-loading {
+    animation: trip-loading-in 280ms ease-out both;
+  }
+
+  .trip-loading__spot {
+    animation: trip-loading-gather 2380ms ease-in-out both;
+  }
+
+  .trip-loading__spot::before,
+  .trip-loading__spot::after {
+    animation: trip-loading-drift 2400ms ease-out both;
+  }
+
+  .trip-loading__spinner {
+    animation: trip-loading-spin 850ms linear infinite;
+  }
+
+  .trip-loading[data-revealing] .trip-loading__sweep {
+    animation: trip-loading-rise 420ms ease-in-out both;
+  }
+
+  .trip-loading[data-revealing] .trip-loading__status {
+    animation: trip-loading-status-out 160ms ease-out both;
+  }
+}
+
+@keyframes trip-loading-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes trip-loading-gather {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(80 * var(--unit)));
+  }
+  26%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trip-loading-rise {
+  to { transform: translateY(calc(-930 * var(--unit))); }
+}
+
+@keyframes trip-loading-status-out {
+  to { opacity: 0; }
+}
+
+@keyframes trip-loading-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--drift-x), var(--drift-y)); }
+}
+
+@keyframes trip-loading-spin {
+  to { transform: rotate(1turn); }
+}
