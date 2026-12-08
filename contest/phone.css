@@ -76,6 +76,7 @@ body {
 }
 
 .phone__display {
+  --display-radius: 9.3% / 4.29%;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -83,7 +84,7 @@ body {
   aspect-ratio: 1080 / 2340;
   transform: translate(-50%, -50%);
   overflow: hidden;
-  border-radius: 9.3% / 4.29%;
+  border-radius: var(--display-radius);
   background: #1f1f1f;
   container-type: size;
 }

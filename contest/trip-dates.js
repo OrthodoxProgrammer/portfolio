@@ -86,7 +86,7 @@ function parseTripDateRange(value) {
 }
 
 function formatTripDateRange(range) {
-  return range.map(date => shortTripDate.format(date)).join(' — ');
+  return range.map(date => date ? shortTripDate.format(date) : '__.__').join(' — ');
 }
 
 function describeTripDates(range) {
@@ -95,7 +95,7 @@ function describeTripDates(range) {
   return `${formatTripDateRange(range)} (${tripDuration.format(days)})`;
 }
 
-function createTripCalendar(calendar, flow, trigger, onChoose) {
+function createTripCalendar(calendar, flow, trigger, { onPreview, onChoose, onCancel }) {
   const monthLabel = calendar.querySelector('.trip-calendar__month');
   const days = calendar.querySelector('.trip-calendar__days');
   const monthName = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' });
@@ -104,9 +104,11 @@ function createTripCalendar(calendar, flow, trigger, onChoose) {
   let start;
   let end;
   let autoCloseTimer;
+  let confirming = false;
   const sheet = createTripSheet(calendar, flow, () => {
     clearTimeout(autoCloseTimer);
     autoCloseTimer = undefined;
+    if (!confirming) onCancel();
   });
 
   function showRange() {
@@ -151,6 +153,7 @@ function createTripCalendar(calendar, flow, trigger, onChoose) {
   }
 
   function open(range) {
+    confirming = false;
     [start, end] = range ?? [null, null];
     const initial = start ?? new Date();
     month = new Date(initial.getFullYear(), initial.getMonth(), 1);
@@ -165,17 +168,25 @@ function createTripCalendar(calendar, flow, trigger, onChoose) {
     clearTimeout(autoCloseTimer);
     autoCloseTimer = undefined;
     const date = new Date(month.getFullYear(), month.getMonth(), Number(button.dataset.day));
+    const position = !start || end || date < start ? 'start' : 'end';
     if (!start || end) {
       start = date;
       end = null;
     } else {
       [start, end] = start <= date ? [start, date] : [date, start];
-      autoCloseTimer = setTimeout(() => {
-        onChoose([start, end]);
-        sheet.close();
-      }, 400);
     }
     showRange();
+    const range = [start, end];
+    const chosenAt = performance.now();
+    onPreview(range, position, () => {
+      if (!range[1]) return;
+
+      autoCloseTimer = setTimeout(async () => {
+        confirming = true;
+        await sheet.close();
+        onChoose(range);
+      }, Math.max(0, 400 - (performance.now() - chosenAt)));
+    });
   });
 
   calendar.querySelector('.trip-calendar__navigation').addEventListener('click', event => {

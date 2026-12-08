@@ -1,23 +1,39 @@
-function createCityDust(canvas, input) {
+function createFieldDust(canvas, input) {
   const { width, height } = canvas;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 540;
   let frame = null;
+  let onComplete;
+  let fading = [];
 
   function stop() {
     if (frame === null) return;
     cancelAnimationFrame(frame);
     frame = null;
+    onComplete = undefined;
     canvas.hidden = true;
-    input.style.removeProperty('opacity');
+    for (const element of fading) element.style.removeProperty('opacity');
+    fading = [];
   }
 
-  function play() {
+  function finish() {
+    const complete = onComplete;
     stop();
-    if (motion.matches) return;
+    complete?.();
+  }
+
+  function play(complete, characters) {
+    stop();
+    if (motion.matches) {
+      complete();
+      return;
+    }
 
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) return;
+    if (!context) {
+      complete();
+      return;
+    }
 
     const style = getComputedStyle(input);
     const scale = width / input.getBoundingClientRect().width;
@@ -27,9 +43,18 @@ function createCityDust(canvas, input) {
     context.font = `${style.fontWeight} ${parseFloat(style.fontSize) * scale}px ${style.fontFamily}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText(input.value, width / 2, height / 2, width);
+    if (characters) {
+      const { left } = input.getBoundingClientRect();
+      for (const character of characters) {
+        const bounds = character.getBoundingClientRect();
+        const center = bounds.left + bounds.width / 2 - left;
+        context.fillText(character.textContent, center * scale, height / 2);
+      }
+    } else {
+      context.fillText(input.value, width / 2, height / 2, width);
+    }
 
-    // Sample the label's silhouette so the dust converges on the actual letters.
+    // Sample the visible glyphs so the particles converge on the text being added.
     const pixels = context.getImageData(0, 0, width, height).data;
     const particles = [];
     const spacing = 5;
@@ -49,22 +74,30 @@ function createCityDust(canvas, input) {
       }
     }
     context.clearRect(0, 0, width, height);
-    if (!particles.length) return;
+    if (!particles.length) {
+      complete();
+      return;
+    }
 
+    onComplete = complete;
     canvas.hidden = false;
-    input.style.opacity = '0';
+    fading = characters ?? [input];
+    function revealText(opacity) {
+      for (const element of fading) element.style.opacity = String(opacity);
+    }
+    revealText(0);
     const start = performance.now();
 
     function draw(now) {
       const progress = Math.max(0, (now - start) / duration);
       if (progress >= 1) {
-        stop();
+        finish();
         return;
       }
 
       const reveal = Math.min(1, Math.max(0, (progress - 0.46) / 0.42));
       const textOpacity = reveal * reveal * (3 - 2 * reveal);
-      input.style.opacity = String(textOpacity);
+      revealText(textOpacity);
       context.clearRect(0, 0, width, height);
 
       for (const particle of particles) {
@@ -82,6 +115,6 @@ function createCityDust(canvas, input) {
     frame = requestAnimationFrame(draw);
   }
 
-  motion.addEventListener('change', stop);
+  motion.addEventListener('change', finish);
   return { play, stop };
 }

@@ -30,10 +30,9 @@ function createTripSheet(sheet, flow, onClose) {
 
     const transitions = panel.getAnimations();
     if (transitions.length) {
-      Promise.allSettled(transitions.map(transition => transition.finished)).then(finish);
-    } else {
-      finish();
+      return Promise.allSettled(transitions.map(transition => transition.finished)).then(finish);
     }
+    finish();
   }
 
   closeButton.addEventListener('click', close);

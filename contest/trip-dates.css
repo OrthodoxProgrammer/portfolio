@@ -13,8 +13,38 @@
   position: relative;
 }
 
-.trip-dates {
-  --placeholder-caret: calc(89 * var(--unit));
+.trip-dates input,
+.trip-dates input::selection {
+  color: transparent;
+}
+
+.trip-dates input::selection {
+  background: transparent;
+}
+
+.trip-dates__display {
+  --date-digits: repeat(2, 1ch) 0.25em repeat(2, 1ch);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--date-digits) 0.24em 0.8em 0.24em var(--date-digits);
+  justify-content: center;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.trip-dates input:placeholder-shown + .trip-dates__display {
+  color: var(--muted);
+}
+
+.trip-screen[data-keyboard-open] .trip-dates input:placeholder-shown + .trip-dates__display {
+  background: linear-gradient(90deg, #fff 40.641%, #727272 47.372%, rgb(153 153 153 / 30%) 59.847%);
+  background-clip: text;
+  color: transparent;
+}
+
+.trip-dates input:focus + .trip-dates__display [data-selected] {
+  background: rgb(112 115 240 / 30%);
 }
 
 .trip-dates-error {
@@ -106,11 +136,17 @@
 
 .trip-calendar__navigation button {
   width: calc(44 * var(--unit));
-  background: var(--secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.trip-calendar__navigation button {
-  font-size: calc(24 * var(--unit));
+.trip-calendar__navigation img {
+  width: calc(20 * var(--unit));
+  rotate: -90deg;
+}
+
+.trip-calendar__navigation [data-month-offset="-1"] img {
+  rotate: 90deg;
 }
 
 .trip-calendar__week {

@@ -1,0 +1,162 @@
+.trip-screen {
+  --recheck-negative: #dd4c1e;
+}
+
+.trip-recheck:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: calc(12 * var(--unit));
+}
+
+.trip-recheck__content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0 var(--gutter) calc(16 * var(--unit));
+}
+
+.trip-recheck__intro {
+  display: grid;
+  justify-items: center;
+  gap: calc(8 * var(--unit));
+  text-align: center;
+}
+
+.trip-recheck__icon {
+  width: calc(60 * var(--unit));
+  height: auto;
+}
+
+.trip-recheck__icon[hidden] {
+  display: none;
+}
+
+.trip-recheck__intro h2 {
+  font-size: calc(24 * var(--unit));
+  font-weight: 500;
+  line-height: calc(32 * var(--unit));
+  outline: none;
+}
+
+.trip-recheck__description {
+  color: var(--muted);
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
+}
+
+.trip-screen .trip-recheck__other:not([hidden]) {
+  display: block;
+  min-height: var(--continue-height);
+  margin: calc(32 * var(--unit)) auto 0;
+  padding: 0 calc(24 * var(--unit));
+  border-radius: calc(12 * var(--unit));
+  background: transparent;
+  color: var(--primary);
+  font: 800 calc(15 * var(--unit)) / calc(24 * var(--unit)) "Manrope", "Trip", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.trip-recheck__cards {
+  display: grid;
+  gap: calc(8 * var(--unit));
+  margin: calc(12 * var(--unit)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-screen .trip-recheck__hotel {
+  position: relative;
+  box-sizing: border-box;
+  cursor: auto;
+}
+
+.trip-recheck__hotel--current {
+  opacity: 0.4;
+}
+
+.trip-recheck__hotel--current .trip-hotels__price {
+  color: var(--recheck-negative);
+}
+
+.trip-recheck__hotel--replacement {
+  margin-top: calc(-4 * var(--unit));
+}
+
+.trip-recheck__hotel .trip-hotels__card-name {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+
+.trip-recheck__price {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(8 * var(--unit));
+}
+
+.trip-recheck__price img {
+  width: calc(16 * var(--unit));
+  height: auto;
+}
+
+.trip-recheck__price img[hidden] {
+  display: none;
+}
+
+.trip-recheck__swap:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  top: calc(-18 * var(--unit));
+  left: 50%;
+  display: grid;
+  width: calc(32 * var(--unit));
+  height: calc(32 * var(--unit));
+  place-items: center;
+  border-radius: calc(12 * var(--unit));
+  background: var(--text);
+  transform: translateX(-50%);
+}
+
+.trip-recheck__swap img {
+  width: calc(24 * var(--unit));
+  transform: rotate(-90deg);
+}
+
+.trip-recheck__hotel h3 {
+  margin: 0;
+}
+
+.trip-screen .trip-recheck__hotel .trip-hotels__card-meta {
+  margin-top: calc(4 * var(--unit));
+}
+
+.trip-recheck__actions:not([hidden]) {
+  display: grid;
+  flex: none;
+  gap: calc(8 * var(--unit));
+  padding: calc(4 * var(--unit)) var(--gutter) calc(36 * var(--unit));
+}
+
+.trip-screen .trip-recheck__action {
+  position: relative;
+  height: var(--continue-height);
+  border-radius: calc(12 * var(--unit));
+  font-size: calc(15 * var(--unit));
+  font-weight: 600;
+  line-height: calc(24 * var(--unit));
+  cursor: pointer;
+}
+
+.trip-screen .trip-recheck__action:not(.trip-secondary) {
+  background: var(--primary);
+}
+
+.trip-recheck__action:focus-visible,
+.trip-recheck__other:focus-visible {
+  outline: calc(2 * var(--unit)) solid #a5b7ff;
+  outline-offset: calc(-2 * var(--unit));
+}

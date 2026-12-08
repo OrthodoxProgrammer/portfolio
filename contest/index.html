@@ -17,7 +17,9 @@
   <link rel="stylesheet" href="assets/maplibre-gl/maplibre-gl.css" />
   <link rel="stylesheet" href="trip-meetings.css" />
   <link rel="stylesheet" href="trip-hotels.css" />
-  <script src="trip-city-dust.js" defer></script>
+  <link rel="stylesheet" href="trip-recheck.css" />
+  <script src="trip-field-dust.js" defer></script>
+  <script src="trip-city-suggestions.js" defer></script>
   <script src="trip-sheet.js" defer></script>
   <script src="trip-details.js" defer></script>
   <script src="assets/maplibre-gl/maplibre-gl.js" defer></script>
@@ -26,6 +28,7 @@
   <script src="trip-hotel-content.js" defer></script>
   <script src="trip-hotels.js" defer></script>
   <script src="trip-ticket-detail.js" defer></script>
+  <script src="trip-recheck.js" defer></script>
   <script src="trip-dates.js" defer></script>
   <script src="trip-keyboard.js" defer></script>
 </head>
@@ -65,16 +68,18 @@
                   <p class="trip-field__placeholder" aria-hidden="true">Город</p>
                   <span class="trip-field__measure" aria-hidden="true"></span>
                   <img class="trip-field__caret" src="assets/city-cursor.svg" alt="" />
-                  <canvas class="trip-city__dust" width="670" height="208" aria-hidden="true" hidden></canvas>
+                  <canvas class="trip-field__dust" width="670" height="208" aria-hidden="true" hidden></canvas>
                   <button class="trip-field__clear" type="button" aria-label="Очистить поле города">
                     <img src="assets/city-clear.svg" alt="" />
                   </button>
                 </div>
-                <div class="trip-suggestions">
+                <div class="trip-suggestions trip-suggestions--cities" role="group" aria-label="Подсказки города">
                   <button type="button">Казань</button>
                   <button type="button">Новосибирск</button>
                   <button type="button">Краснодар</button>
                 </div>
+                <ul class="trip-search-results trip-city__results" role="list" aria-label="Найденные города" hidden></ul>
+                <p class="trip-city__suggestion-status" role="status"></p>
               </section>
 
               <section class="trip-destination" data-trip-step="dates" aria-labelledby="trip-dates-heading" hidden>
@@ -83,9 +88,9 @@
                   <input type="text" inputmode="none" autocomplete="off" spellcheck="false"
                     placeholder=" " aria-label="Даты поездки, день и месяц начала и окончания"
                     aria-describedby="trip-dates-error" />
-                  <p class="trip-field__placeholder" aria-hidden="true">__.__ — __.__</p>
-                  <span class="trip-field__measure" aria-hidden="true"></span>
+                  <p class="trip-dates__display" aria-hidden="true"></p>
                   <img class="trip-field__caret" src="assets/city-cursor.svg" alt="" />
+                  <canvas class="trip-field__dust" width="670" height="208" aria-hidden="true" hidden></canvas>
                   <button class="trip-field__clear" type="button" aria-label="Очистить даты поездки">
                     <img src="assets/city-clear.svg" alt="" />
                   </button>
@@ -296,13 +301,13 @@
                   <p class="trip-meetings__map-status" role="status" hidden></p>
                 </div>
                 <header class="trip-meetings__intro">
-                  <h2 id="trip-meetings-heading" tabindex="-1">Где нужно побывать?</h2>
-                  <p>Подберём отели рядом с местами встреч</p>
+                  <h2 id="trip-meetings-heading" tabindex="-1">Подберем отели поблизости</h2>
+                  <p>Укажите места, где нужно побывать</p>
                 </header>
                 <div class="trip-meetings__panel">
                   <div class="trip-meetings__matches" hidden>
                     <p class="trip-meetings__search-status" role="status" aria-atomic="true"></p>
-                    <ul class="trip-meetings__results" aria-label="Найденные адреса"></ul>
+                    <ul class="trip-search-results trip-meetings__results" aria-label="Найденные адреса"></ul>
                   </div>
                   <div class="trip-meetings__panel-content">
                     <div class="trip-meetings__places">
@@ -322,6 +327,7 @@
                     </button>
                   </div>
                   <button class="trip-meetings__submit trip-primary" type="button" disabled hidden>Подобрать варианты</button>
+                  <button class="trip-meetings__skip trip-primary trip-secondary" type="button" disabled>Отель не нужен</button>
                 </div>
               </section>
 
@@ -397,18 +403,29 @@
                     <button type="button" id="trip-hotel-tab-reviews" role="tab" aria-controls="trip-hotel-reviews" aria-selected="false" tabindex="-1">Отзывы</button>
                   </div>
                   <div class="trip-hotel-detail__tab-panel" id="trip-hotel-rooms" role="tabpanel" aria-labelledby="trip-hotel-tab-rooms">
-                    <div class="trip-hotel-detail__room">
+                    <ul class="trip-hotel-detail__rooms" role="list"></ul>
+                  </div>
+                  <template class="trip-hotel-detail__room-template">
+                    <li class="trip-hotel-detail__room">
                       <div class="trip-hotel-detail__room-photo" data-hotel-room-photo>
-                        <img src="assets/trip-hotel-interiors.png" alt="Интерьер номера" />
-                        <div class="trip-hotel-detail__photo-dots" aria-label="Фотографии номера"></div>
+                        <img alt="" />
+                        <div class="trip-hotel-detail__photo-dots" role="group" aria-label="Фотографии номера" hidden></div>
                       </div>
                       <div class="trip-hotel-detail__room-info">
-                        <div><h3>Стандарт · 1 гость</h3><p>24 м² · двуспальная кровать</p></div>
-                        <div><h3 data-hotel-cancellation-title></h3><p data-hotel-cancellation></p></div>
-                        <div><h3>Завтрак включен</h3><p>Каждый день с 07:00 до 12:00</p></div>
+                        <div><h3 data-room-name></h3><p data-room-size></p></div>
+                        <div><h3 data-room-cancellation-title></h3><p data-room-cancellation></p></div>
+                        <div><h3>Завтрак включён</h3><p>Каждый день с 07:00 до 12:00</p></div>
+                        <div class="trip-hotel-detail__room-fare">
+                          <p class="trip-hotels__price" data-room-price></p>
+                          <p data-room-nights></p>
+                        </div>
+                        <button class="trip-hotel-detail__choose-room trip-primary trip-secondary" type="button" aria-pressed="false">
+                          <img src="assets/trip-hotel-filter-check.svg" alt="" hidden />
+                          <span>Выбрать этот номер</span>
+                        </button>
                       </div>
-                    </div>
-                  </div>
+                    </li>
+                  </template>
                   <div class="trip-hotel-detail__tab-panel trip-hotel-detail__about" id="trip-hotel-about" role="tabpanel" aria-labelledby="trip-hotel-tab-about" hidden></div>
                   <div class="trip-hotel-detail__tab-panel" id="trip-hotel-amenities" role="tabpanel" aria-labelledby="trip-hotel-tab-amenities" hidden>
                     <ul class="trip-hotel-detail__amenities" role="list"></ul>
@@ -435,9 +452,46 @@
                     </li>
                   </template>
                 </div>
-                <div class="trip-hotel-detail__footer">
-                  <div><p class="trip-hotels__price" data-hotel-price></p><p class="trip-hotels__rate" data-hotel-rate></p></div>
-                  <button class="trip-hotel-detail__choose" type="button" disabled>Выбрать этот отель</button>
+                <div class="trip-hotel-detail__footer" hidden>
+                  <button class="trip-hotel-detail__choose trip-primary" type="button" disabled>Продолжить</button>
+                </div>
+              </section>
+
+              <section class="trip-recheck" data-trip-step="recheck" aria-labelledby="trip-recheck-title" hidden>
+                <div class="trip-recheck__content">
+                  <header class="trip-recheck__intro">
+                    <img class="trip-recheck__icon" src="assets/trip-recheck-state.svg" alt="" />
+                    <h2 id="trip-recheck-title" tabindex="-1">Отель подорожал</h2>
+                    <p class="trip-recheck__description"></p>
+                  </header>
+                  <ul class="trip-recheck__cards" role="list"></ul>
+                  <template class="trip-recheck__hotel-template">
+                    <li class="trip-hotels__card trip-recheck__hotel">
+                      <span class="trip-recheck__swap" aria-hidden="true" hidden>
+                        <img src="assets/trip-recheck-arrow-swap.svg" alt="" />
+                      </span>
+                      <div class="trip-hotels__card-summary">
+                        <img alt="" data-recheck-hotel-photo />
+                        <div>
+                          <h3 class="trip-hotels__card-name" data-recheck-hotel-name></h3>
+                          <p class="trip-hotels__card-meta" data-recheck-hotel-meta></p>
+                          <p class="trip-hotels__card-meta" data-recheck-room></p>
+                        </div>
+                      </div>
+                      <div class="trip-hotels__card-fare">
+                        <div class="trip-recheck__price">
+                          <p class="trip-hotels__price" data-recheck-price></p>
+                          <img src="assets/trip-recheck-price-up.svg" alt="Цена выросла" data-recheck-increase hidden />
+                        </div>
+                        <p class="trip-hotels__rate" data-recheck-rate></p>
+                      </div>
+                    </li>
+                  </template>
+                  <button class="trip-recheck__other" type="button" data-recheck-other hidden>Выбрать другой отель</button>
+                </div>
+                <div class="trip-recheck__actions">
+                  <button class="trip-recheck__action trip-primary" type="button" data-recheck-replace>Заменить и продолжить</button>
+                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-recheck-approval>Отправить на согласование</button>
                 </div>
               </section>
 
@@ -448,7 +502,7 @@
                     <s data-ticket-old-fare hidden></s><span data-ticket-fare-note aria-live="polite"></span>
                   </p>
                 </div>
-                <button class="trip-continue trip-primary" type="button" disabled>Продолжить</button>
+                <button class="trip-continue trip-primary" type="button" disabled hidden>Продолжить</button>
                 <div class="trip-keyboard trip-keyboard--letters" role="group" aria-label="Экранная клавиатура" inert>
                   <div class="trip-keyboard__keys">
                     <div class="trip-keyboard__row">
@@ -517,9 +571,13 @@
                   </button>
                 </header>
                 <div class="trip-calendar__navigation">
-                  <button type="button" data-month-offset="-1" aria-label="Предыдущий месяц">‹</button>
+                  <button type="button" data-month-offset="-1" aria-label="Предыдущий месяц">
+                    <img src="assets/trip-hotel-collapse.svg" alt="" />
+                  </button>
                   <p class="trip-calendar__month" aria-live="polite"></p>
-                  <button type="button" data-month-offset="1" aria-label="Следующий месяц">›</button>
+                  <button type="button" data-month-offset="1" aria-label="Следующий месяц">
+                    <img src="assets/trip-hotel-collapse.svg" alt="" />
+                  </button>
                 </div>
                 <div class="trip-calendar__week" aria-hidden="true">
                   <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>

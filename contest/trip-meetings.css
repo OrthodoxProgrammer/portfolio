@@ -106,12 +106,13 @@
 }
 
 .trip-meetings__panel {
+  --meetings-panel-gap: calc(28 * var(--unit));
   position: absolute;
   inset: auto 0 0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  gap: calc(28 * var(--unit));
+  gap: var(--meetings-panel-gap);
   max-height: calc(100% - 88 * var(--unit));
   padding: calc(16 * var(--unit)) var(--gutter) calc(40 * var(--unit));
   border-radius: calc(24 * var(--unit)) calc(24 * var(--unit)) 0 0;
@@ -204,15 +205,27 @@
   width: calc(24 * var(--unit));
 }
 
-.trip-screen .trip-meetings__submit {
+.trip-screen :is(.trip-meetings__skip, .trip-meetings__submit) {
   position: relative;
   flex: 0 0 var(--continue-height);
   padding: 0 calc(16 * var(--unit));
   border-radius: calc(12 * var(--unit));
-  background: var(--primary);
   font-size: calc(15 * var(--unit));
   font-weight: 600;
   line-height: calc(24 * var(--unit));
+}
+
+.trip-screen .trip-meetings__submit {
+  background: var(--primary);
+}
+
+.trip-meetings__skip {
+  --skip-gap: calc(6 * var(--unit));
+  margin-top: calc(var(--skip-gap) - var(--meetings-panel-gap));
+}
+
+.trip-meetings__submit[hidden] + .trip-meetings__skip {
+  --skip-gap: calc(32 * var(--unit));
 }
 
 .trip-screen :is(.trip-meetings__add, .trip-meetings__submit)[hidden] {
@@ -224,8 +237,8 @@
 }
 
 .trip-screen[data-keyboard-open] .trip-meetings__panel {
+  --meetings-panel-gap: calc(8 * var(--unit));
   bottom: var(--keyboard-height);
-  gap: calc(8 * var(--unit));
   max-height: calc(100% - var(--keyboard-height) - 88 * var(--unit));
   padding-bottom: calc(12 * var(--unit));
 }
@@ -237,6 +250,7 @@
 
 .trip-screen[data-keyboard-open] .trip-meetings__add,
 .trip-screen[data-keyboard-open] .trip-meetings__submit,
+.trip-screen[data-keyboard-open] .trip-meetings__submit:not([hidden]) + .trip-meetings__skip,
 .trip-screen:not([data-keyboard-open]) .trip-meetings__matches {
   display: none;
 }
@@ -246,32 +260,6 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-
-.trip-meetings__results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.trip-meetings__results li + li {
-  border-top: var(--unit) solid rgb(255 255 255 / 8%);
-}
-
-.trip-screen .trip-meetings__results button {
-  width: 100%;
-  min-height: calc(44 * var(--unit));
-  padding: calc(8 * var(--unit)) calc(12 * var(--unit));
-  border-radius: calc(8 * var(--unit));
-  background: none;
-  font-size: calc(15 * var(--unit));
-  line-height: calc(20 * var(--unit));
-  text-align: left;
-  cursor: pointer;
-}
-
-.trip-meetings__results button:is(:hover, :focus-visible) {
-  background: var(--secondary);
 }
 
 .trip-screen .trip-meetings__search-status {

@@ -5,6 +5,19 @@ const tripHotelReviewers = {
   timur: { name: 'Тимур Сафин', team: 'Работа с партнёрами' },
 };
 
+const tripHotelRoomUpgrades = {
+  noble: { area: 32, basePrice: 42240, photos: [
+    ['superior-noble', 'Улучшенный номер'],
+    ['superior-noble-window', 'Вид от окна улучшенного номера'],
+  ] },
+  golf: { area: 34, basePrice: 38720, photos: [
+    ['superior-golf', 'Улучшенный номер гольф-отеля'],
+  ] },
+  luciano: { area: 36, basePrice: 93440, photos: [
+    ['superior-luciano', 'Улучшенный номер спа-отеля'],
+  ] },
+};
+
 const tripHotelContent = {
   noble: {
     about: [

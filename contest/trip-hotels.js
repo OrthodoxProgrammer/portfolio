@@ -39,6 +39,10 @@ function hotelNights([start, end]) {
   return Math.max(1, Math.round((end - start) / 86400000));
 }
 
+function hotelStayPrice(basePrice, nights) {
+  return Math.round(basePrice * nights / 8);
+}
+
 function nearestMeetingDistance(coordinates, places) {
   const [lon, lat] = coordinates;
   const distances = places.map(place => {
@@ -62,6 +66,7 @@ function setupTripHotelResults(section, { reduceMotion, onOpen }) {
   let places = [];
   let offers = [];
   let visibleOffers = [];
+  let replacementSource;
   let dates;
   let markers = [];
   let newSearch = false;
@@ -153,7 +158,8 @@ function setupTripHotelResults(section, { reduceMotion, onOpen }) {
 
   function renderList() {
     const selected = filters.filter(filter => filter.getAttribute('aria-pressed') === 'true');
-    visibleOffers = offers.filter(offer => selected.every(filter => offer[filter.dataset.hotelFilter]));
+    visibleOffers = offers.filter(offer => offer !== replacementSource
+      && selected.every(filter => offer[filter.dataset.hotelFilter]));
     const fareNote = `за ${formatHotelNights(hotelNights(dates))} · с завтраком`;
     list.replaceChildren(...visibleOffers.map(offer => {
       const item = template.content.firstElementChild.cloneNode(true);
@@ -186,6 +192,8 @@ function setupTripHotelResults(section, { reduceMotion, onOpen }) {
     prepare(dateRange, meetingPlaces) {
       dates = dateRange;
       places = meetingPlaces;
+      replacementSource = null;
+      section.removeAttribute('data-replacement');
       const [lon, lat] = places[0].coordinates;
       const nights = hotelNights(dates);
       offers = tripHotelOffers.map(offer => {
@@ -193,7 +201,7 @@ function setupTripHotelResults(section, { reduceMotion, onOpen }) {
         const distance = nearestMeetingDistance(coordinates, places);
         return {
           ...offer,
-          price: Math.round(offer.basePrice * nights / 8),
+          price: hotelStayPrice(offer.basePrice, nights),
           coordinates,
           distance,
           nearMeeting: distance <= 3000,
@@ -214,20 +222,46 @@ function setupTripHotelResults(section, { reduceMotion, onOpen }) {
       renderMarkers();
       map.fitResults([...places.map(place => place.coordinates), ...offers.map(offer => offer.coordinates)]);
     },
+    showAlternatives(offer) {
+      replacementSource = offer;
+      section.toggleAttribute('data-replacement', Boolean(offer));
+      if (offer) {
+        setExpanded(true);
+        scroll.scrollTop = 0;
+      }
+      renderList();
+      newSearch = true;
+    },
+    recheck({ offer, room, price, period }) {
+      const alternatives = offers.filter(candidate => candidate !== offer);
+      // The demo budget fits the original quote and at least one other property.
+      const limit = Math.max(price, Math.min(...alternatives.map(candidate => candidate.price)));
+      const nearest = alternatives.filter(candidate => candidate.price <= limit)
+        .sort((first, second) => first.distance - second.distance)[0];
+      return {
+        limit,
+        current: { offer, room, period, price: 70000 },
+        replacement: { offer: nearest, room: 'Стандарт · 1 гость', period, price: nearest.price },
+      };
+    },
     copyTo(flow) {
       map.copyTo(flow, '.trip-hotels');
     },
   };
 }
 
-function setupTripHotelDetail(section, reduceMotion) {
+function setupTripHotelDetail(section, reduceMotion, onConfirm) {
   const interior = 'assets/trip-hotel-interiors.png';
   const photos = [
     ['room', 'Номер'], ['lobby', 'Лобби'], ['breakfast', 'Завтрак'], ['restaurant', 'Ресторан'],
   ];
   const cover = section.querySelector('[data-hotel-cover]');
   const thumbnails = section.querySelector('[data-hotel-thumbnails]');
-  const room = section.querySelector('[data-hotel-room-photo]');
+  const rooms = section.querySelector('.trip-hotel-detail__rooms');
+  const roomTemplate = section.querySelector('.trip-hotel-detail__room-template');
+  const footer = section.querySelector('.trip-hotel-detail__footer');
+  const confirm = footer.querySelector('button');
+  const roomSelections = new WeakMap();
   const scroll = section.querySelector('.trip-hotel-detail__scroll');
   const tabList = section.querySelector('[role="tablist"]');
   const tabs = [...tabList.querySelectorAll('[role="tab"]')];
@@ -311,17 +345,90 @@ function setupTripHotelDetail(section, reduceMotion) {
     render();
   }
 
-  const photoButtons = photos.map(([crop, name]) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', name);
-    dot.addEventListener('click', () => {
-      showPhoto(room, interior, name, crop);
-      photoButtons.forEach(button => button.setAttribute('aria-pressed', String(button === dot)));
+  function setupRoomPhotos(photo, variants, source) {
+    showPhoto(photo, source, variants[0][1], variants[0][0]);
+    if (variants.length === 1) return;
+
+    const controls = photo.querySelector('.trip-hotel-detail__photo-dots');
+    controls.hidden = false;
+    const buttons = variants.map(([crop, name], index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', name);
+      dot.setAttribute('aria-pressed', String(index === 0));
+      dot.addEventListener('click', () => {
+        showPhoto(photo, source, name, crop);
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button === dot)));
+      });
+      return dot;
     });
-    return dot;
-  });
-  room.querySelector('.trip-hotel-detail__photo-dots').append(...photoButtons);
+    controls.append(...buttons);
+  }
+
+  function renderRooms(offer, nightCount, cutoff) {
+    const upgrade = tripHotelRoomUpgrades[offer.id];
+    const options = [
+      { id: 'standard', name: 'Стандарт', basePrice: offer.basePrice, area: 24,
+        bed: 'двуспальная кровать', photoSource: interior, photos },
+      { ...upgrade, id: 'superior', name: 'Улучшенный', bed: 'кровать king-size',
+        photoSource: 'assets/trip-hotel-superior-rooms.jpg' },
+    ];
+    const period = `за ${formatHotelNights(nightCount)}`;
+    const cutoffDate = hotelDateFormat.format(cutoff);
+    footer.hidden = true;
+    confirm.disabled = true;
+    confirm.onclick = null;
+
+    const cards = options.map(option => {
+      const card = roomTemplate.content.firstElementChild.cloneNode(true);
+      const name = card.querySelector('[data-room-name]');
+      const button = card.querySelector('button.trip-hotel-detail__choose-room');
+      const price = hotelStayPrice(option.basePrice, nightCount);
+      const cancellationFee = formatHotelPrice(hotelStayPrice(option.basePrice, 1));
+      name.id = `trip-hotel-room-${option.id}`;
+      name.textContent = `${option.name} · 1 гость`;
+      button.setAttribute('aria-describedby', name.id);
+      card.querySelector('[data-room-size]').textContent = `${option.area} м² · ${option.bed}`;
+      card.querySelector('[data-room-cancellation-title]').textContent = offer.freeCancellation
+        ? 'Бесплатная отмена' : 'Отмена со штрафом';
+      card.querySelector('[data-room-cancellation]').textContent = offer.freeCancellation
+        ? `До ${cutoffDate}, 18:00 по Казани. Позже — штраф ${cancellationFee}`
+        : `Штраф при отмене — ${cancellationFee}`;
+      card.querySelector('[data-room-price]').textContent = formatHotelPrice(price);
+      card.querySelector('[data-room-nights]').textContent = period;
+      setupRoomPhotos(card.querySelector('[data-hotel-room-photo]'), option.photos, option.photoSource);
+      return { card, button, option, price };
+    });
+    rooms.replaceChildren(...cards.map(entry => entry.card));
+
+    function selectRoom(chosen) {
+      roomSelections.set(offer, chosen.option.id);
+      for (const entry of cards) {
+        const selected = entry === chosen;
+        entry.card.toggleAttribute('data-selected', selected);
+        entry.button.setAttribute('aria-pressed', String(selected));
+        entry.button.querySelector('img').hidden = !selected;
+        entry.button.querySelector('span').textContent = selected ? 'Выбран' : 'Выбрать этот номер';
+      }
+      const room = `${chosen.option.name} · 1 гость`;
+      footer.hidden = false;
+      confirm.disabled = false;
+      confirm.onclick = () => onConfirm({ offer, room, price: chosen.price, period }, confirm);
+    }
+
+    for (const entry of cards) {
+      entry.button.addEventListener('click', () => {
+        selectRoom(entry);
+        const overlap = entry.button.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
+        if (overlap > 0) {
+          const gap = parseFloat(getComputedStyle(scroll).paddingInlineStart);
+          scroll.scrollBy({ top: overlap + gap, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+        }
+      });
+    }
+    const previouslySelected = cards.find(entry => entry.option.id === roomSelections.get(offer));
+    if (previouslySelected) selectRoom(previouslySelected);
+  }
 
   function renderHotelContent(offerId) {
     const content = tripHotelContent[offerId];
@@ -352,7 +459,8 @@ function setupTripHotelDetail(section, reduceMotion) {
 
   return (offer, dates) => {
     const [start, end] = dates;
-    const nights = formatHotelNights(hotelNights(dates));
+    const nightCount = hotelNights(dates);
+    const nights = formatHotelNights(nightCount);
     const period = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
       ? `${start.getDate()}–${hotelDateFormat.format(end)}`
       : `${hotelDateFormat.format(start)} — ${hotelDateFormat.format(end)}`;
@@ -364,16 +472,9 @@ function setupTripHotelDetail(section, reduceMotion) {
     const distanceNote = document.createElement('span');
     distanceNote.textContent = `${distance} до места встречи`;
     summary.replaceChildren(`${period} · ${nights} · 1 гость · `, distanceNote);
-    setText('[data-hotel-price]', formatHotelPrice(offer.price));
-    setText('[data-hotel-rate]', `за ${nights} · завтрак включён`);
-    const cancellationFee = formatHotelPrice(Math.round(offer.basePrice / 8));
-    setText('[data-hotel-cancellation-title]', offer.freeCancellation ? 'Бесплатная отмена' : 'Отмена со штрафом');
-    setText('[data-hotel-cancellation]', offer.freeCancellation
-      ? `До ${hotelDateFormat.format(cutoff)}, 18:00 по Казани. Позже — штраф ${cancellationFee}`
-      : `Штраф при отмене — ${cancellationFee}`);
+    renderRooms(offer, nightCount, cutoff);
     renderHotelContent(offer.id);
     setupGallery(offer);
-    photoButtons[0].click();
     selectTab(tabs[0]);
   };
 }

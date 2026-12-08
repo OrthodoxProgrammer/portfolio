@@ -239,10 +239,3 @@
   border-radius: calc(32 * var(--unit)) calc(32 * var(--unit)) 0 0;
   background: inherit;
 }
-
-.trip-screen[data-step="tickets"] .trip-continue {
-  /* Match the Figma fills without stacking their transparency on the idle button. */
-  --button-hover: color-mix(in srgb, white 24%, var(--trip-background));
-  --button-active: color-mix(in srgb, white 40%, var(--trip-background));
-  background: var(--secondary);
-}

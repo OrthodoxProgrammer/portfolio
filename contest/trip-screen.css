@@ -124,7 +124,8 @@
 
 .trip-header {
   display: grid;
-  grid-template-columns: var(--icon-button-size) 1fr var(--icon-button-size);
+  grid-template-columns: var(--icon-button-size) minmax(0, 1fr) var(--icon-button-size);
+  column-gap: calc(12 * var(--unit));
   align-items: center;
   margin: calc(8 * var(--unit)) calc(16 * var(--unit)) 0;
 }
@@ -149,9 +150,13 @@
 }
 
 .trip-title {
-  min-width: 0;
-  transform: translateX(calc(-0.5 * var(--unit)));
   text-align: center;
+}
+
+.trip-title :is(h1, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trip-title h1 {
@@ -168,10 +173,7 @@
 }
 
 .trip-title p {
-  overflow: hidden;
   font-size: calc(14 * var(--unit));
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .trip-destination {
@@ -260,7 +262,11 @@
   visibility: visible;
 }
 
-.trip-city__dust {
+.trip-screen[data-keyboard-open] .trip-city:is(:not(:focus-within), :has(.trip-field__dust:not([hidden]))) .trip-field__caret {
+  visibility: hidden;
+}
+
+.trip-field__dust {
   position: absolute;
   top: 50%;
   left: 0;
@@ -314,12 +320,53 @@
   white-space: nowrap;
 }
 
-.trip-suggestions:not(.trip-suggestions--calendar) button:first-child {
+.trip-suggestions--cities[hidden] {
+  display: none;
+}
+
+.trip-suggestions--cities button:first-child {
   min-width: calc(75 * var(--unit));
 }
 
-.trip-suggestions:not(.trip-suggestions--calendar) button:nth-child(2) {
+.trip-suggestions--cities button:nth-child(2) {
   min-width: calc(120 * var(--unit));
+}
+
+.trip-search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-search-results li + li {
+  border-top: var(--unit) solid rgb(255 255 255 / 8%);
+}
+
+.trip-screen .trip-search-results button {
+  width: 100%;
+  min-height: calc(44 * var(--unit));
+  padding: calc(8 * var(--unit)) calc(12 * var(--unit));
+  border-radius: calc(8 * var(--unit));
+  background: none;
+  font-size: calc(15 * var(--unit));
+  line-height: calc(20 * var(--unit));
+  text-align: left;
+  cursor: pointer;
+}
+
+.trip-search-results button:is(:hover, :focus-visible) {
+  background: var(--secondary);
+}
+
+.trip-city__results {
+  margin-top: calc(40 * var(--unit));
+}
+
+.trip-screen .trip-city__suggestion-status:not(:empty) {
+  margin-top: calc(52 * var(--unit));
+  color: var(--muted);
+  font-size: calc(14 * var(--unit));
+  line-height: calc(20 * var(--unit));
 }
 
 .trip-footer {
@@ -342,13 +389,7 @@
   --closed-button-bottom: calc(36 * var(--unit));
 }
 
-.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="return-tickets"], [data-step="meetings"], [data-step="hotels"], [data-step="hotel-detail"]) .trip-title h1 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="ticket-detail"], [data-step="return-tickets"], [data-step="meetings"], [data-step="hotels"], [data-step="hotel-detail"]) .trip-home-indicator {
+.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="ticket-detail"], [data-step="return-tickets"], [data-step="meetings"], [data-step="hotels"], [data-step="hotel-detail"], [data-step="recheck"]) .trip-home-indicator {
   width: calc(96 * var(--unit));
   height: calc(4 * var(--unit));
   bottom: calc(8 * var(--unit));
@@ -380,12 +421,12 @@
 
 .trip-details__fields {
   display: grid;
-  gap: calc(32 * var(--unit));
+  row-gap: calc(12 * var(--unit));
   margin-top: calc(22 * var(--unit));
 }
 
-.trip-details__fields:has([data-picker="purpose"][data-filled] + .trip-details__custom-purpose[hidden]) {
-  row-gap: calc(12 * var(--unit));
+.trip-details__fields:has(.trip-details__custom-purpose:not([hidden])) {
+  row-gap: calc(32 * var(--unit));
 }
 
 .trip-details__select,
@@ -711,6 +752,14 @@
 
 .trip-primary {
   isolation: isolate;
+}
+
+.trip-screen[data-step="tickets"] .trip-continue,
+.trip-screen .trip-secondary {
+  /* Match the Figma fills without stacking their transparency on the idle button. */
+  --button-hover: color-mix(in srgb, white 24%, var(--trip-background));
+  --button-active: color-mix(in srgb, white 40%, var(--trip-background));
+  background: var(--secondary);
 }
 
 .trip-primary::before,

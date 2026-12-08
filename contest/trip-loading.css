@@ -1,7 +1,17 @@
+.phone__display:has(.trip-loading:not([hidden])) {
+  /* Clip the composited backdrop and the map to the same rounded edge. */
+  overflow: visible;
+  clip-path: inset(0 round var(--display-radius));
+}
+
+.trip-screen:has(> .trip-loading:not([hidden])) {
+  overflow: visible;
+}
+
 .trip-loading {
   position: absolute;
   z-index: 2;
-  inset: 0;
+  inset: -1px;
   place-items: center;
   overflow: clip;
   outline: none;
@@ -11,7 +21,8 @@
   display: grid;
 }
 
-.trip-loading:not([data-revealing]) {
+.trip-loading:not([data-revealing]),
+.trip-loading[data-recheck] {
   background: rgb(20 20 20 / 78%);
   backdrop-filter: blur(calc(7 * var(--unit)));
 }
@@ -23,7 +34,7 @@
   pointer-events: none;
 }
 
-.trip-loading[data-revealing] .trip-loading__sweep::before {
+.trip-loading[data-revealing]:not([data-recheck]) .trip-loading__sweep::before {
   position: absolute;
   inset: 0 0 calc(-1 * var(--reveal-feather));
   background: rgb(20 20 20 / 94%);
@@ -62,6 +73,16 @@
     radial-gradient(ellipse calc(142 * var(--unit)) calc(135 * var(--unit)) at 56% 63%, rgb(243 157 208 / 85%) 10%, transparent);
 }
 
+.trip-loading[data-recheck][data-revealing] .trip-loading__spot::before {
+  background:
+    radial-gradient(ellipse calc(240 * var(--unit)) calc(154 * var(--unit)) at 39% 55%, var(--recheck-negative) 12%, rgb(221 76 30 / 92%) 40%, transparent);
+}
+
+.trip-loading[data-recheck][data-revealing] .trip-loading__spot::after {
+  background:
+    radial-gradient(ellipse calc(180 * var(--unit)) calc(140 * var(--unit)) at 62% 56%, var(--recheck-negative) 9%, rgb(221 76 30 / 64%) 44%, transparent);
+}
+
 .trip-screen .trip-loading__status {
   position: relative;
   display: flex;
@@ -96,12 +117,29 @@
     animation: trip-loading-spin 850ms linear infinite;
   }
 
-  .trip-loading[data-revealing] .trip-loading__sweep {
+  .trip-loading[data-revealing]:not([data-recheck]) .trip-loading__sweep {
     animation: trip-loading-rise 420ms ease-in-out both;
   }
 
+  .trip-loading[data-recheck][data-revealing] .trip-loading__sweep {
+    /* The red gradients are centred about 30 design pixels above the bottom at rest. */
+    --recheck-midpoint: calc(-50% + 30 * var(--unit));
+    animation: trip-loading-recheck-lift 300ms ease-out both;
+  }
+
+  .trip-loading[data-recheck][data-descending] {
+    --recheck-descent: 360ms;
+    background: rgb(20 20 20 / 94%);
+    backdrop-filter: none;
+    animation: trip-loading-fade-out var(--recheck-descent) ease-in-out both;
+  }
+
+  .trip-loading[data-recheck][data-descending] .trip-loading__sweep {
+    animation: trip-loading-recheck-drop var(--recheck-descent) cubic-bezier(0.42, 0, 0.8, 1) both;
+  }
+
   .trip-loading[data-revealing] .trip-loading__status {
-    animation: trip-loading-status-out 160ms ease-out both;
+    animation: trip-loading-fade-out 160ms ease-out both;
   }
 }
 
@@ -125,7 +163,17 @@
   to { transform: translateY(calc(-930 * var(--unit))); }
 }
 
-@keyframes trip-loading-status-out {
+@keyframes trip-loading-recheck-lift {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--recheck-midpoint)); }
+}
+
+@keyframes trip-loading-recheck-drop {
+  from { transform: translateY(var(--recheck-midpoint)); }
+  to { transform: translateY(calc(290 * var(--unit))); }
+}
+
+@keyframes trip-loading-fade-out {
   to { opacity: 0; }
 }
 
