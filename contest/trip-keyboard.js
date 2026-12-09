@@ -12,9 +12,19 @@ const dateDisplay = datesStep.field.querySelector('.trip-dates__display');
 const dateCharacters = Array.from(tripDateMask, character => {
   const cell = document.createElement('span');
   cell.textContent = character;
-  dateDisplay.append(cell);
   return cell;
 });
+const departureDateEnd = tripDateSlots[3] + 1;
+const returnDateStart = tripDateSlots[4];
+for (const part of [
+  dateCharacters.slice(0, departureDateEnd),
+  dateCharacters.slice(departureDateEnd, returnDateStart),
+  dateCharacters.slice(returnDateStart),
+]) {
+  const group = document.createElement('span');
+  group.append(...part);
+  dateDisplay.append(group);
+}
 const detailsStep = getTripStep('details', lettersKeyboard, '.trip-details__custom-purpose');
 const ticketsStep = { name: 'tickets', section: screen.querySelector('[data-trip-step="tickets"]') };
 const returnTicketsStep = { name: 'return-tickets', section: createReturnTicketList(ticketsStep.section) };
@@ -23,13 +33,63 @@ const meetingsStep = {
   name: 'meetings', section: meetingsSection, keyboard: lettersKeyboard,
   field: meetingsSection.querySelector('.trip-meetings__panel'),
 };
-const hotelsStep = { name: 'hotels', section: screen.querySelector('[data-trip-step="hotels"]'), previous: meetingsStep };
+const hotelsSection = screen.querySelector('[data-trip-step="hotels"]');
+const hotelLocations = screen.querySelector('.trip-hotels__locations');
+const hotelTip = createTripSheet(screen.querySelector('.trip-hotels-tip'), flow);
+let hotelTipShown = false;
+const hotelsStep = {
+  name: 'hotels', section: hotelsSection,
+  get scroll() { return getTripHotelResultsScroll(this.section); },
+};
+meetingsStep.previous = hotelsStep;
 const hotelDetailStep = {
   name: 'hotel-detail', section: screen.querySelector('[data-trip-step="hotel-detail"]'), previous: hotelsStep,
 };
+const reviewStep = { name: 'review', section: screen.querySelector('[data-trip-step="review"]') };
+const tripEditForm = reviewStep.section.querySelector('.trip-edit__fields');
+const cancelTripButton = reviewStep.section.querySelector('.trip-review__cancel');
+const cancelTripDialog = screen.querySelector('#trip-cancel');
+const cancelTripSheet = createTripSheet(cancelTripDialog, flow);
+const tripDetails = setupTripDetails(detailsStep.section, screen.querySelector('.trip-picker'), flow,
+  tripEditForm.querySelector('.trip-edit__pickers'));
+const tripEditor = setupTripEditForm(tripEditForm, tripDetails, saveTripEdit);
+reviewStep.field = tripEditForm.querySelector('.trip-details__custom-purpose');
+reviewStep.input = reviewStep.field.querySelector('textarea');
+let editingTrip = false;
+const allowanceDialog = screen.querySelector('#trip-review-allowance');
+const allowanceSheet = createTripSheet(allowanceDialog, flow);
+const allowanceInput = allowanceDialog.querySelector('input');
+const defaultPerDiem = 4565;
+let reviewChoice;
 const recheckStep = {
-  name: 'recheck', section: screen.querySelector('[data-trip-step="recheck"]'), previous: hotelDetailStep,
+  name: 'recheck', section: screen.querySelector('[data-trip-step="recheck"]'), previous: reviewStep,
 };
+const approvalSection = screen.querySelector('[data-trip-step="approval"]');
+const approvalStep = { name: 'approval', section: approvalSection, scroll: approvalSection.querySelector('.trip-recheck__content') };
+const activeTripSection = screen.querySelector('[data-trip-step="active-trip"]');
+const activeTripStep = {
+  name: 'active-trip', section: activeTripSection, previous: approvalStep,
+  scroll: activeTripSection.querySelector('.trip-active__content'),
+};
+const changeApprovalSection = screen.querySelector('[data-trip-step="change-approval"]');
+const changeApprovalStep = {
+  name: 'change-approval', section: changeApprovalSection, previous: activeTripStep,
+  scroll: changeApprovalSection.querySelector('.trip-recheck__content'),
+};
+changeApprovalSection.querySelector('[data-change-approver]').append(
+  approvalSection.querySelector('.trip-approval__approver').cloneNode(true),
+);
+const approvalMessage = setupTripApprovalMessage(approvalSection, changeApprovalSection,
+  screen.querySelector('.trip-approval-message'), flow);
+const changeBanner = activeTripSection.querySelector('.trip-change-banner');
+const activeTripEdit = screen.querySelector('.trip-active-edit');
+const bookingRemove = screen.querySelector('.trip-booking-remove');
+const openActiveTripShare = setupActiveTripShare(screen.querySelector('#trip-share'), flow);
+const approvalDisplayTime = 10000;
+const approvalCompletionTime = 2400;
+// The reference track starts with silence. Cue the chime at the start of the success sweep.
+const approvalSoundCue = 2.44;
+const approvalSound = screen.querySelector('.trip-approval-sound');
 hotelDetailStep.scroll = hotelDetailStep.section.querySelector('.trip-hotel-detail__scroll');
 recheckStep.scroll = recheckStep.section.querySelector('.trip-recheck__content');
 const ticketDetailSection = screen.querySelector('[data-trip-step="ticket-detail"]');
@@ -39,11 +99,15 @@ const ticketDetailStep = getTicketDetailStep(ticketsStep, ticketDetailSection, t
 const returnTicketDetailStep = getTicketDetailStep(returnTicketsStep, ticketDetailSection.cloneNode(true), ticketTotal.cloneNode(true));
 const ticketLoading = screen.querySelector('.trip-loading');
 const loadingMessage = ticketLoading.querySelector('.trip-loading__message');
+const loadingProgress = ticketLoading.querySelector('.trip-loading__progress');
+const loadingCompletion = ticketLoading.querySelector('.trip-loading__completion');
 const loadingSpot = ticketLoading.querySelector('.trip-loading__spot');
 const loadingSweep = ticketLoading.querySelector('.trip-loading__sweep');
 const continueLabels = {
-  details: 'Перейти к оформлению',
+  details: 'Перейти к оформлению',
   tickets: 'Доберусь самостоятельно',
+  hotels: 'Отель не нужен',
+  review: 'Отправить на согласование',
   'ticket-detail': 'Выбрать этот рейс',
 };
 const cityDust = createFieldDust(cityStep.field.querySelector('.trip-field__dust'), cityStep.input);
@@ -59,6 +123,7 @@ const layoutKey = lettersKeyboard.querySelector('[data-action="numbers"]');
 const emojiKey = lettersKeyboard.querySelector('[data-action="emoji"]');
 const graphemes = new Intl.Segmenter('ru', { granularity: 'grapheme' });
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reviewSwipes = setupTripReviewSwipes(reviewStep.section, reduceMotion);
 const meetings = setupTripMeetings(meetingsSection, {
   onEdit(input) {
     meetingsStep.input = input;
@@ -72,6 +137,7 @@ const meetings = setupTripMeetings(meetingsSection, {
 const renderHotelDetail = setupTripHotelDetail(hotelDetailStep.section, reduceMotion, confirmHotel);
 const hotels = setupTripHotelResults(hotelsStep.section, {
   reduceMotion,
+  locationsButton: hotelLocations,
   onOpen(offer, dates, opener) {
     if (activeStep !== hotelsStep || routeAnimation || flow.inert) return;
     hotelsStep.opener = opener;
@@ -99,8 +165,8 @@ let pressedPointer = null;
 let calendarRange = null;
 let calendarAdvanceTimer;
 let mountedTicketDetail = ticketDetailStep;
-let pendingHotelReplacement;
 let choosingOtherHotel = false;
+let approvalAdvanceTimer;
 
 function createReturnTicketList(outboundList) {
   const section = outboundList.cloneNode(true);
@@ -126,7 +192,7 @@ function createReturnTicketList(outboundList) {
     const [departureTime, arrivalTime] = card.querySelectorAll('time');
     departureTime.textContent = departureTime.dateTime = departure;
     arrivalTime.textContent = arrivalTime.dateTime = arrival;
-    button.setAttribute('aria-label', `${label} в ${departure}`);
+    button.setAttribute('aria-label', `${label} в ${departure}`);
     stops.lastElementChild.textContent = airport;
     card.querySelector('.trip-ticket__duration').firstChild.replaceWith('1,5 часа ');
     card.querySelector('.trip-ticket__price').textContent = '5 737 ₽';
@@ -221,6 +287,7 @@ function openKeyboard() {
   activeStep.keyboard.inert = false;
   screen.setAttribute('data-keyboard-open', '');
   updateCaret();
+  if (activeStep === reviewStep) activeStep.input.scrollIntoView({ block: 'nearest' });
 }
 
 function closeKeyboard() {
@@ -282,8 +349,8 @@ function focusField() {
 
 function updateContinue() {
   const canConfirmTicket = activeStep.list && !footer.hidden;
-  const canSkipTickets = activeStep === ticketsStep;
-  continueButton.disabled = !canConfirmTicket && !canSkipTickets && activeStep !== detailsStep && !activeStep.input?.value.trim();
+  const canContinue = [ticketsStep, hotelsStep, reviewStep, detailsStep].includes(activeStep);
+  continueButton.disabled = !canConfirmTicket && !canContinue && !activeStep.input?.value.trim();
 }
 
 function submitField() {
@@ -323,7 +390,9 @@ function slideStep(snapshot, back, scrollTop) {
   screen.append(snapshot);
   if (scrollTop) {
     const section = snapshot.querySelector('[data-trip-step]:not([hidden])');
-    const scroll = section.querySelector('.trip-hotel-detail__scroll, .trip-recheck__content') ?? section;
+    const scroll = getTripHotelResultsScroll(section)
+      ?? section.querySelector('.trip-hotel-detail__scroll, .trip-recheck__content')
+      ?? section;
     scroll.scrollTop = scrollTop;
   }
   flow.setAttribute('data-sliding', '');
@@ -346,6 +415,11 @@ function slideStep(snapshot, back, scrollTop) {
 
 function showStep(next, back = false) {
   if (next === activeStep || routeAnimation) return;
+  if (activeStep === approvalStep) clearTimeout(approvalAdvanceTimer);
+  if (activeStep === reviewStep) {
+    reviewSwipes.close();
+    setTripTransferTip(reviewStep.section, false);
+  }
   clearTimeout(calendarAdvanceTimer);
   cityDust.stop();
   const snapshot = ticketLoading.hidden && !reduceMotion.matches && flow.animate ? snapshotStep() : null;
@@ -364,17 +438,33 @@ function showStep(next, back = false) {
   }
   next.section.hidden = false;
   backButton.disabled = next === cityStep;
+  hotelLocations.hidden = next !== hotelsStep;
+  activeTripEdit.hidden = next !== activeTripStep || Boolean(activeTripStep.trip?.cancelled);
+  cancelTripButton.hidden = next !== reviewStep || !editingTrip;
+  bookingRemove.hidden = !editingTrip || reviewChoice?.start !== next || (!isTicketDetail && next !== hotelDetailStep);
+  if (!bookingRemove.hidden) {
+    const label = { hotel: 'отель', outbound: 'билет туда', inbound: 'билет обратно' }[reviewChoice.kind];
+    bookingRemove.setAttribute('aria-label', `Удалить ${label}`);
+  }
   const city = cityStep.input.value.trim();
   const route = `Москва — ${city}`;
-  const tripSummarySteps = [detailsStep, ticketsStep, returnTicketsStep, meetingsStep, hotelsStep, hotelDetailStep];
+  const tripSummarySteps = [detailsStep, ticketsStep, returnTicketsStep, meetingsStep, hotelsStep, hotelDetailStep, activeTripStep];
   const dateRange = (isTicketDetail || tripSummarySteps.includes(next)) ? selectedDateRange() : null;
-  title.parentElement.hidden = next === recheckStep;
-  title.textContent = dateRange ? route : 'Новая командировка';
+  const isStatusScreen = [recheckStep, approvalStep, changeApprovalStep].includes(next);
+  title.parentElement.hidden = isStatusScreen;
+  title.textContent = next === reviewStep
+    ? (editingTrip ? 'Изменить командировку' : 'Проверьте данные')
+    : dateRange ? route : 'Новая командировка';
+  routeLabel.hidden = next === reviewStep;
   routeLabel.textContent = dateRange
     ? describeTripDates(dateRange)
-    : next === cityStep ? 'Из Москвы' : route;
+    : next === cityStep ? 'Из Москвы' : route;
   if (next === ticketsStep) {
     next.section.querySelector('.trip-tickets__route').textContent = `${departureDate.format(dateRange[0])} · ${route}`;
+    for (const stops of next.section.querySelectorAll('.trip-ticket__stops')) {
+      const isTrain = stops.closest('.trip-ticket--train');
+      stops.lastElementChild.textContent = !isTrain && city.toLocaleLowerCase('ru') === 'казань' ? 'KZN' : city;
+    }
     next.section.scrollTop = back ? next.scrollTop : 0;
   }
   if (next === returnTicketsStep) {
@@ -388,7 +478,8 @@ function showStep(next, back = false) {
   mountedTicketDetail.total.hidden = !isTicketDetail;
   const isTrainDetail = isTicketDetail && Boolean(next.opener.dataset.train);
   const hasSelectedSeat = isTrainDetail && next.section.querySelector('.trip-ticket-detail__available-places [aria-pressed="true"]');
-  footer.hidden = [returnTicketsStep, hotelsStep, hotelDetailStep, recheckStep].includes(next) || (isTrainDetail && !hasSelectedSeat);
+  footer.hidden = isStatusScreen || [returnTicketsStep, hotelDetailStep, activeTripStep].includes(next)
+    || (next === hotelsStep && choosingOtherHotel) || (isTrainDetail && !hasSelectedSeat);
   continueButton.hidden = next === cityStep || next === datesStep;
   if (isTicketDetail) {
     const isReturn = next === returnTicketDetailStep;
@@ -397,7 +488,8 @@ function showStep(next, back = false) {
     next.section.scrollTop = back ? next.scrollTop : 0;
   }
   continueButton.textContent = isTrainDetail || next === returnTicketDetailStep
-    ? 'Продолжить' : continueLabels[next.name] ?? 'Продолжить';
+    ? 'Продолжить'
+    : next === reviewStep && editingTrip ? 'Сохранить' : continueLabels[next.name] ?? 'Продолжить';
   updateContinue();
   if (next.keyboard === lettersKeyboard) {
     shifted = !next.input?.value;
@@ -416,6 +508,10 @@ function showStep(next, back = false) {
     (back ? continueButton : title).focus({ preventScroll: true });
   } else if (back && next.opener) {
     next.opener.focus({ preventScroll: true });
+  } else if (next === reviewStep || next === activeTripStep) {
+    title.focus({ preventScroll: true });
+  } else if (next === meetingsStep && !flow.inert) {
+    meetings.focusInitial();
   } else if (!flow.inert) {
     next.section.querySelector('h2').focus({ preventScroll: true });
   }
@@ -425,6 +521,7 @@ function showStep(next, back = false) {
 async function showWithLoading(next, message) {
   if (routeAnimation || !ticketLoading.hidden) return;
   const isRecheck = next === recheckStep;
+  const completesApproval = next === activeTripStep;
   closeKeyboard();
   loadingMessage.textContent = message;
   ticketLoading.toggleAttribute('data-recheck', isRecheck);
@@ -445,84 +542,286 @@ async function showWithLoading(next, message) {
     await waitForSweep();
   }
 
-  showStep(next);
+  let completionFinished;
+  if (completesApproval) {
+    ticketLoading.setAttribute('data-approving', '');
+    loadingProgress.setAttribute('aria-hidden', 'true');
+    loadingCompletion.hidden = false;
+    approvalSound.currentTime = approvalSoundCue;
+    approvalSound.play().catch(() => {});
+    completionFinished = new Promise(resolve => setTimeout(resolve, approvalCompletionTime));
+  } else {
+    showStep(next);
+  }
   if (gather && !reduceMotion.matches) {
     ticketLoading.setAttribute(isRecheck ? 'data-descending' : 'data-revealing', '');
     await waitForSweep();
   }
+  if (completesApproval) {
+    loadingProgress.hidden = true;
+    loadingSweep.hidden = true;
+    await completionFinished;
+    approvalSound.pause();
+    showStep(next);
+  }
   ticketLoading.hidden = true;
+  if (completesApproval) {
+    loadingCompletion.hidden = true;
+    loadingProgress.hidden = false;
+    loadingSweep.hidden = false;
+    loadingProgress.removeAttribute('aria-hidden');
+  }
   ticketLoading.removeAttribute('data-revealing');
   ticketLoading.removeAttribute('data-descending');
   ticketLoading.removeAttribute('data-recheck');
+  ticketLoading.removeAttribute('data-approving');
   flow.inert = false;
-  if (next === meetingsStep) meetings.focusInitial();
-  else next.section.querySelector('h2').focus({ preventScroll: true });
+  if (next === approvalStep) {
+    approvalAdvanceTimer = setTimeout(async () => {
+      if (activeStep !== approvalStep) return;
+      await approvalMessage.close();
+      if (activeStep === approvalStep) showWithLoading(activeTripStep, 'Обновляем статус поездки');
+    }, approvalDisplayTime);
+  }
+  if (next === hotelsStep && !hotelTipShown) {
+    hotelTipShown = true;
+    hotelTip.open(hotelLocations);
+  } else if (next === meetingsStep) {
+    meetings.focusInitial();
+  } else if (next === activeTripStep) {
+    title.focus({ preventScroll: true });
+  } else {
+    next.section.querySelector('h2').focus({ preventScroll: true });
+  }
 }
 
 function confirmHotel(selection, button) {
   if (activeStep !== hotelDetailStep || routeAnimation || flow.inert) return;
   hotelDetailStep.opener = button;
+  if (reviewChoice?.kind === 'hotel') {
+    reviewStep.hotel = selection;
+    finishReviewChoice();
+    return;
+  }
   if (choosingOtherHotel) {
     choosingOtherHotel = false;
     hotels.showAlternatives(null);
     const { limit, tickets } = recheckStep.comparison;
     if (selection.price <= limit) {
-      continueWithHotelReplacement(selection, tickets);
+      showTripApproval(selection, tickets);
       return;
     }
   }
-  const tickets = [ticketDetailStep, returnTicketDetailStep].filter(detail => detail.confirmed);
-  recheckStep.previous = hotelDetailStep;
+  openTripReview(selection, button);
+}
+
+function confirmedTripTickets() {
+  return [ticketDetailStep.booking, returnTicketDetailStep.booking].filter(Boolean);
+}
+
+function captureTicketBooking(detail) {
+  const carrier = detail.section.querySelector('[data-ticket-carrier]').textContent;
+  const direction = detail === ticketDetailStep ? 'Билет туда' : 'Билет обратно';
+  return {
+    button: detail.opener,
+    label: `${direction} · ${carrier}`,
+    note: detail.total.querySelector('[data-ticket-fare-note]').textContent,
+    price: Number(detail.total.firstElementChild.textContent.replace(/\D/g, '')),
+    seat: detail.section.querySelector('.trip-ticket-detail__available-places [aria-pressed="true"]')?.getAttribute('aria-label'),
+  };
+}
+
+function refreshTripReview(kind) {
+  reviewSwipes.close();
+  renderTripReview(reviewStep.section, {
+    hotel: reviewStep.hotel,
+    outbound: ticketDetailStep.booking,
+    inbound: returnTicketDetailStep.booking,
+    transfer: reviewStep.transfer,
+    perDiem: reviewStep.perDiem,
+    editing: editingTrip,
+    hotelTemplate: hotelsSection.querySelector('.trip-hotels__card-template'),
+  });
+  const cell = kind && (reviewStep.section.querySelector(`[data-review-cell="${kind}"]`)
+    ?? reviewStep.section.querySelector('[data-review-cell="tickets"], [data-review-cell="outbound"]'));
+  reviewStep.opener = cell?.querySelector('.trip-review__cell-face :is(button, input, [tabindex])');
+}
+
+function finishReviewChoice() {
+  const { kind } = reviewChoice;
+  reviewChoice = null;
+  refreshTripReview(kind);
+  showStep(reviewStep, true);
+}
+
+function removeReviewItem(kind) {
+  if (kind === 'hotel') reviewStep.hotel = null;
+  else if (kind === 'transfer') reviewStep.transfer = null;
+  else if (kind === 'per-diem') reviewStep.perDiem = null;
+  else if (kind === 'outbound') ticketDetailStep.booking = null;
+  else if (kind === 'inbound') returnTicketDetailStep.booking = null;
+}
+
+bookingRemove.addEventListener('click', () => {
+  if (bookingRemove.hidden || routeAnimation || flow.inert) return;
+  removeReviewItem(reviewChoice.kind);
+  finishReviewChoice();
+});
+
+function openTripReview(hotel, opener) {
+  activeStep.opener = opener;
+  reviewStep.previous = activeStep;
+  reviewStep.hotel = hotel;
+  refreshTripReview();
+  showStep(reviewStep);
+  reviewStep.section.scrollTop = 0;
+  reviewSwipes.showPreview();
+}
+
+function submitTripReview() {
+  reviewSwipes.close();
+  setTripTransferTip(reviewStep.section, false);
+  reviewStep.opener = continueButton;
+  const tickets = confirmedTripTickets();
+  if (!reviewStep.hotel) {
+    showTripApproval(null, tickets);
+    return;
+  }
   recheckStep.opener = null;
-  recheckStep.comparison = { ...hotels.recheck(selection), tickets };
+  recheckStep.comparison = { ...hotels.recheck(reviewStep.hotel), tickets };
   renderTripRecheck(recheckStep.section, {
     ...recheckStep.comparison,
     title: 'Отель подорожал',
-    description: 'Замена в лимите. Можно выбрать вручную.',
+    description: 'Новая цена превышает бюджет поездки. Мы подобрали замену в пределах лимита.',
   });
   showWithLoading(recheckStep, 'Перепроверяем данные');
 }
 
-function showHotelRecheckOutcome(current, title, description) {
-  renderTripRecheck(recheckStep.section, { title, description, current });
-  if (activeStep !== recheckStep) {
-    recheckStep.previous = activeStep;
-    showStep(recheckStep);
-    return;
+function showTripApproval(hotel, selectedTickets) {
+  // Associate this audio element with the user's click. The source starts with two seconds of silence.
+  approvalSound.currentTime = 0;
+  approvalSound.play().catch(() => {});
+  approvalSound.pause();
+  const city = cityStep.input.value.trim();
+  const trip = {
+    hotel, tickets: selectedTickets,
+    outbound: ticketDetailStep.booking,
+    inbound: returnTicketDetailStep.booking,
+    city,
+    route: `Москва — ${city}`,
+    dates: selectedDateRange(),
+    ...tripDetails.read(detailsStep.section),
+    transfer: reviewStep.transfer,
+    perDiem: reviewStep.perDiem,
+  };
+  activeTripStep.trip = trip;
+  activeTripStep.pendingTrip = null;
+  changeBanner.hidden = true;
+  renderTripApproval(approvalSection, trip);
+  renderActiveTrip(activeTripSection, trip);
+  approvalStep.previous = activeStep;
+  showWithLoading(approvalStep, 'Перепроверяем данные');
+}
+
+function restoreReviewBookings(trip) {
+  reviewStep.hotel = trip.hotel;
+  reviewStep.transfer = trip.transfer;
+  reviewStep.perDiem = trip.perDiem;
+  ticketDetailStep.booking = trip.outbound;
+  returnTicketDetailStep.booking = trip.inbound;
+}
+
+activeTripEdit.addEventListener('click', () => {
+  if (activeStep !== activeTripStep || routeAnimation || flow.inert) return;
+  activeTripStep.opener = activeTripEdit;
+  editingTrip = true;
+  const trip = activeTripStep.pendingTrip ?? activeTripStep.trip;
+  reviewStep.editDates = trip.dates;
+  if (trip.dates !== activeTripStep.trip.dates) hotels.prepare(trip.dates);
+  reviewStep.keyboard = lettersKeyboard;
+  restoreReviewBookings(trip);
+  tripEditor.open(trip);
+  refreshTripReview();
+  showStep(reviewStep);
+  reviewStep.section.scrollTop = 0;
+});
+
+function closeTripEdit() {
+  const approved = activeTripStep.trip;
+  restoreReviewBookings(approved);
+  if (reviewStep.editDates !== approved.dates) hotels.prepare(approved.dates);
+  editingTrip = false;
+  delete reviewStep.editDates;
+  showStep(activeTripStep, true);
+  delete reviewStep.keyboard;
+  tripEditor.close();
+}
+
+cancelTripButton.addEventListener('click', () => {
+  if (editingTrip && activeStep === reviewStep && !routeAnimation && !flow.inert) {
+    cancelTripSheet.open(cancelTripButton);
   }
-  recheckStep.scroll.scrollTop = 0;
-  recheckStep.section.querySelector('h2').focus({ preventScroll: true });
-}
+});
 
-function finishHotelReplacement(replacement) {
-  pendingHotelReplacement = null;
-  showHotelRecheckOutcome(replacement, 'Отель заменён', 'Новый отель добавлен к поездке.');
-}
+cancelTripDialog.querySelector('[data-cancel-keep]').addEventListener('click', cancelTripSheet.close);
+cancelTripDialog.querySelector('[data-cancel-confirm]').addEventListener('click', async () => {
+  await cancelTripSheet.close();
+  const trip = activeTripStep.trip;
+  trip.cancelled = true;
+  activeTripStep.pendingTrip = null;
+  changeBanner.hidden = true;
+  renderActiveTrip(activeTripSection, trip);
+  closeTripEdit();
+  activeTripStep.scroll.scrollTop = 0;
+  activeTripSection.querySelector('.trip-active__cancelled').focus({ preventScroll: true });
+});
 
-function setUnavailableTicket(detail, ticket) {
-  if (detail.unavailable) detail.unavailable.closest('.trip-ticket').hidden = false;
-  detail.unavailable = ticket;
-  if (ticket) ticket.closest('.trip-ticket').hidden = true;
-}
-
-function continueWithHotelReplacement(replacement, tickets) {
-  if (!tickets.length) {
-    finishHotelReplacement(replacement);
-    return;
+function saveTripEdit(fields) {
+  if (!editingTrip || activeStep !== reviewStep || routeAnimation || flow.inert) return;
+  const { dates } = fields;
+  const approved = activeTripStep.trip;
+  const original = activeTripStep.pendingTrip ?? approved;
+  const changedDates = dates !== original.dates;
+  const trip = {
+    ...original,
+    ...fields,
+    hotel: changedDates ? null : reviewStep.hotel,
+    outbound: changedDates ? null : ticketDetailStep.booking,
+    inbound: changedDates ? null : returnTicketDetailStep.booking,
+    tickets: changedDates ? [] : confirmedTripTickets(),
+    transfer: reviewStep.transfer,
+  };
+  const changes = getTripChanges(approved, trip);
+  activeTripStep.pendingTrip = changes.length ? trip : null;
+  changeBanner.hidden = !changes.length;
+  if (changes.length) renderTripChangeApproval(changeApprovalSection, changes, trip.reason);
+  closeTripEdit();
+  if (changes.length) {
+    activeTripStep.scroll.scrollTop = 0;
+    changeBanner.focus({ preventScroll: true });
   }
-  pendingHotelReplacement = replacement;
-  for (const detail of [ticketDetailStep, returnTicketDetailStep]) {
-    setUnavailableTicket(detail, detail.confirmed);
-    detail.confirmed = null;
-  }
-  ticketsStep.opener = null;
-  showWithLoading(ticketsStep, 'Подбираем билеты туда');
 }
 
-recheckStep.section.querySelector('[data-recheck-replace]').addEventListener('click', () => {
+activeTripSection.addEventListener('click', event => {
+  if (activeStep !== activeTripStep || routeAnimation || flow.inert) return;
+  const button = event.target.closest('button');
+  if (!button) return;
+  const trip = activeTripStep.trip;
+  if (button.hasAttribute('data-active-calendar')) {
+    downloadActiveTripCalendar(trip);
+  } else if (button.hasAttribute('data-active-share')) {
+    openActiveTripShare(button, trip);
+  } else if (button === changeBanner) {
+    activeTripStep.opener = changeBanner;
+    showStep(changeApprovalStep);
+  }
+});
+
+recheckStep.section.querySelector('[data-recheck-replace]').addEventListener('click', event => {
   if (activeStep !== recheckStep || routeAnimation || flow.inert) return;
   const { replacement, tickets } = recheckStep.comparison;
-  continueWithHotelReplacement(replacement, tickets);
+  recheckStep.opener = event.currentTarget;
+  showTripApproval(replacement, tickets);
 });
 
 recheckStep.section.querySelector('[data-recheck-other]').addEventListener('click', event => {
@@ -536,15 +835,17 @@ recheckStep.section.querySelector('[data-recheck-other]').addEventListener('clic
 recheckStep.section.querySelector('[data-recheck-approval]').addEventListener('click', () => {
   if (activeStep !== recheckStep || routeAnimation || flow.inert) return;
   const { current, tickets } = recheckStep.comparison;
-  const description = tickets.length ? 'Запрос создан. Для поездки ещё нужно подобрать билеты.' : 'Запрос создан по новой цене отеля.';
-  showHotelRecheckOutcome(current, 'Отель на согласовании', description);
+  const description = tickets.length ? 'Запрос создан. Для поездки ещё нужно подобрать билеты.' : 'Запрос создан по новой цене отеля.';
+  renderTripRecheck(recheckStep.section, { title: 'Отель на согласовании', description, current });
+  recheckStep.scroll.scrollTop = 0;
+  recheckStep.section.querySelector('h2').focus({ preventScroll: true });
 });
 
 reduceMotion.addEventListener('change', event => {
   if (event.matches) routeAnimation?.forEach(animation => animation.cancel());
 });
 
-for (const { input } of [cityStep, datesStep, detailsStep]) {
+for (const { input } of [cityStep, datesStep, detailsStep, reviewStep]) {
   input.addEventListener('focus', openKeyboard);
   input.addEventListener('click', openKeyboard);
 }
@@ -639,6 +940,16 @@ datesStep.input.addEventListener('beforeinput', event => {
 });
 
 backButton.addEventListener('click', () => {
+  if (activeStep === reviewStep && editingTrip) {
+    if (routeAnimation || flow.inert) return;
+    closeTripEdit();
+    return;
+  }
+  if (activeStep === reviewChoice?.start) {
+    if (routeAnimation || flow.inert) return;
+    finishReviewChoice();
+    return;
+  }
   if (activeStep === hotelsStep && choosingOtherHotel) {
     if (routeAnimation || flow.inert) return;
     choosingOtherHotel = false;
@@ -653,12 +964,81 @@ backButton.addEventListener('click', () => {
   if (previous) showStep(previous, true);
 });
 
-meetingsSection.querySelector('.trip-meetings__submit').addEventListener('click', event => {
+reviewStep.section.addEventListener('click', event => {
+  if (activeStep !== reviewStep || routeAnimation || flow.inert) return;
+  const button = event.target.closest('[data-review-action]');
+  const cell = button?.closest('[data-review-cell]');
+  if (!cell) return;
+  const { reviewCell: kind } = cell.dataset;
+  const { reviewAction: action } = button.dataset;
+  const detail = kind === 'outbound' ? ticketDetailStep : returnTicketDetailStep;
+  reviewSwipes.close();
+  if (action === 'remove') {
+    removeReviewItem(kind);
+    refreshTripReview(kind);
+    reviewStep.opener?.focus({ preventScroll: true });
+    return;
+  }
+
+  if (kind === 'per-diem') {
+    allowanceInput.value = reviewStep.perDiem ?? defaultPerDiem;
+    allowanceSheet.open(cell.querySelector('.trip-review__cell-face :is(button, [tabindex])'));
+    return;
+  }
+  if (kind === 'transfer') {
+    let toggle = cell.querySelector('input');
+    if (!toggle) {
+      reviewStep.transfer = false;
+      refreshTripReview(kind);
+      toggle = reviewStep.opener;
+    }
+    toggle.click();
+    toggle.focus({ preventScroll: true });
+    return;
+  }
+
+  const list = kind === 'hotel' ? hotelsStep : kind === 'inbound' ? returnTicketsStep : ticketsStep;
+  const start = action === 'details' ? (kind === 'hotel' ? hotelDetailStep : detail) : list;
+  if (start === hotelDetailStep) {
+    renderHotelDetail(reviewStep.hotel.offer, selectedDateRange());
+  } else if (start === detail && detail.booking) {
+    const [outboundDate, inboundDate] = selectedDateRange();
+    const { button: bookedButton, seat } = detail.booking;
+    detail.opener = bookedButton;
+    if (detail === ticketDetailStep) detail.render(bookedButton, outboundDate);
+    else detail.render(bookedButton, inboundDate, cityStep.input.value.trim());
+    [...detail.section.querySelectorAll('.trip-ticket-detail__available-places button')]
+      .find(place => place.getAttribute('aria-label') === seat)?.click();
+  }
+  reviewChoice = { start, kind };
+  showStep(start);
+});
+
+reviewStep.section.addEventListener('change', event => {
+  if (!event.target.matches('[data-review-cell="transfer"] input')) return;
+  reviewStep.transfer = event.target.checked;
+  setTripTransferTip(reviewStep.section, reviewStep.transfer);
+});
+
+allowanceDialog.querySelector('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  reviewStep.perDiem = allowanceInput.valueAsNumber;
+  await allowanceSheet.close();
+  refreshTripReview('per-diem');
+  reviewStep.opener?.focus({ preventScroll: true });
+});
+
+hotelLocations.addEventListener('click', event => {
+  if (activeStep !== hotelsStep || routeAnimation || flow.inert) return;
+  hotelsStep.opener = event.currentTarget;
+  showStep(meetingsStep);
+});
+
+meetingsSection.querySelector('.trip-meetings__submit').addEventListener('click', () => {
   if (activeStep !== meetingsStep || routeAnimation || flow.inert) return;
   const places = meetings.selectedPlaces();
   if (!places.length) return;
-  meetingsStep.opener = event.currentTarget;
-  hotels.prepare(selectedDateRange(), places);
+  hotels.applyPlaces(places);
   showWithLoading(hotelsStep, 'Ищем подходящие отели');
 });
 
@@ -684,12 +1064,33 @@ for (const detail of [ticketDetailStep, returnTicketDetailStep]) {
 
 continueButton.addEventListener('click', () => {
   if (routeAnimation || flow.inert) return;
+  if (activeStep === reviewStep) {
+    if (editingTrip) tripEditor.save();
+    else submitTripReview();
+    return;
+  }
+  if (activeStep === hotelsStep) {
+    if (reviewChoice) {
+      reviewStep.hotel = null;
+      finishReviewChoice();
+    } else openTripReview(null, continueButton);
+    return;
+  }
   if (activeStep === ticketDetailStep) {
     activeStep.scrollTop = activeStep.section.scrollTop;
-    ticketDetailStep.confirmed = ticketDetailStep.opener;
-    returnTicketDetailStep.confirmed = null;
+    const booking = captureTicketBooking(ticketDetailStep);
+    if (reviewChoice?.kind === 'outbound') {
+      ticketDetailStep.booking = booking;
+      finishReviewChoice();
+      return;
+    }
+    if (reviewChoice) reviewChoice.outbound = booking;
+    else {
+      ticketDetailStep.booking = booking;
+      returnTicketDetailStep.booking = null;
+    }
     returnTicketDetailStep.opener = null;
-    showWithLoading(returnTicketsStep, 'Подбираем билеты обратно');
+    showStep(returnTicketsStep);
     return;
   }
 
@@ -697,32 +1098,35 @@ continueButton.addEventListener('click', () => {
     activeStep.scrollTop = activeStep.section.scrollTop;
     if (activeStep === ticketsStep) {
       activeStep.opener = continueButton;
-      ticketDetailStep.confirmed = null;
-      returnTicketDetailStep.confirmed = null;
+      ticketDetailStep.booking = null;
+      if (reviewChoice?.kind !== 'outbound') returnTicketDetailStep.booking = null;
     } else {
-      returnTicketDetailStep.confirmed = returnTicketDetailStep.opener;
+      returnTicketDetailStep.booking = captureTicketBooking(returnTicketDetailStep);
+      if (reviewChoice?.outbound) ticketDetailStep.booking = reviewChoice.outbound;
     }
-    if (pendingHotelReplacement) {
-      finishHotelReplacement(pendingHotelReplacement);
+    if (reviewChoice) {
+      finishReviewChoice();
       return;
     }
-    meetingsStep.previous = activeStep;
-    showWithLoading(meetingsStep, 'Настраиваем поиск отелей');
+    hotelsStep.previous = activeStep;
+    hotelsStep.opener = null;
+    hotels.prepare(selectedDateRange());
+    showWithLoading(hotelsStep, 'Ищем подходящие отели');
     return;
   }
 
   if (activeStep === detailsStep) {
-    pendingHotelReplacement = null;
+    reviewStep.transfer = false;
+    reviewStep.perDiem = defaultPerDiem;
     for (const detail of [ticketDetailStep, returnTicketDetailStep]) {
-      setUnavailableTicket(detail, null);
-      detail.confirmed = null;
+      detail.booking = null;
     }
-    showWithLoading(ticketsStep, 'Подбираем билеты туда');
+    showWithLoading(ticketsStep, 'Подбираем билеты');
   }
 });
 
 function selectedDateRange() {
-  return calendarRange ?? parseTripDateRange(datesStep.input.value);
+  return reviewStep.editDates ?? calendarRange ?? parseTripDateRange(datesStep.input.value);
 }
 
 async function submitDates({ previewCalendar = false } = {}) {
@@ -780,9 +1184,10 @@ calendarTrigger.addEventListener('click', () => {
   openCalendar(selectedDateRange());
 });
 
-setupTripDetails(detailsStep.section, screen.querySelector('.trip-picker'), flow);
-
 document.addEventListener('pointerdown', event => {
+  if (activeStep === reviewStep && !event.target.closest('.trip-review__transfer')) {
+    setTripTransferTip(reviewStep.section, false);
+  }
   if (continueButton.contains(event.target)) {
     if (event.isPrimary && event.button === 0) {
       pressedPointer = event.pointerId;
@@ -810,7 +1215,8 @@ screen.addEventListener('focusout', event => {
 });
 
 screen.addEventListener('keydown', event => {
-  const isSingleLineEnter = event.key === 'Enter' && event.target === activeStep.input && activeStep !== detailsStep;
+  if (activeStep === reviewStep && event.key === 'Escape') setTripTransferTip(reviewStep.section, false);
+  const isSingleLineEnter = event.key === 'Enter' && event.target === activeStep.input && event.target.tagName !== 'TEXTAREA';
   if (event.isComposing || (event.key !== 'Escape' && !isSingleLineEnter)) return;
   event.preventDefault();
   if (isSingleLineEnter) submitField();

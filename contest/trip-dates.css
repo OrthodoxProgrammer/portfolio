@@ -23,14 +23,22 @@
 }
 
 .trip-dates__display {
-  --date-digits: repeat(2, 1ch) 0.25em repeat(2, 1ch);
+  --date-width: calc(4ch + 0.35em);
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: var(--date-digits) 0.24em 0.8em 0.24em var(--date-digits);
+  grid-template-columns: var(--date-width) max-content var(--date-width);
   justify-content: center;
   white-space: pre;
   pointer-events: none;
+}
+
+.trip-dates__display > :first-child {
+  text-align: right;
+}
+
+.trip-dates__display > :last-child {
+  text-align: left;
 }
 
 .trip-dates input:placeholder-shown + .trip-dates__display {

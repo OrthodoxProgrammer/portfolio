@@ -22,7 +22,7 @@
 }
 
 .trip-loading:not([data-revealing]),
-.trip-loading[data-recheck] {
+.trip-loading:is([data-recheck], [data-approving]) {
   background: rgb(20 20 20 / 78%);
   backdrop-filter: blur(calc(7 * var(--unit)));
 }
@@ -34,7 +34,7 @@
   pointer-events: none;
 }
 
-.trip-loading[data-revealing]:not([data-recheck]) .trip-loading__sweep::before {
+.trip-loading[data-revealing]:not([data-recheck], [data-approving]) .trip-loading__sweep::before {
   position: absolute;
   inset: 0 0 calc(-1 * var(--reveal-feather));
   background: rgb(20 20 20 / 94%);
@@ -83,7 +83,15 @@
     radial-gradient(ellipse calc(180 * var(--unit)) calc(140 * var(--unit)) at 62% 56%, var(--recheck-negative) 9%, rgb(221 76 30 / 64%) 44%, transparent);
 }
 
-.trip-screen .trip-loading__status {
+.trip-loading__completion:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #151515;
+}
+
+.trip-screen .trip-loading__status:not([hidden]) {
   position: relative;
   display: flex;
   align-items: center;
@@ -92,6 +100,21 @@
   font-size: calc(16 * var(--unit));
   font-weight: 450;
   line-height: calc(20 * var(--unit));
+}
+
+.trip-loading__check {
+  display: grid;
+  width: calc(20 * var(--unit));
+  height: calc(20 * var(--unit));
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.trip-loading__check img {
+  width: calc(16 * var(--unit));
+  filter: brightness(0);
 }
 
 .trip-loading__spinner {
@@ -117,8 +140,20 @@
     animation: trip-loading-spin 850ms linear infinite;
   }
 
-  .trip-loading[data-revealing]:not([data-recheck]) .trip-loading__sweep {
+  .trip-loading[data-revealing]:not([data-recheck], [data-approving]) .trip-loading__sweep {
     animation: trip-loading-rise 420ms ease-in-out both;
+  }
+
+  .trip-loading[data-approving][data-revealing] {
+    --approval-sweep-time: 600ms;
+  }
+
+  .trip-loading[data-approving][data-revealing] .trip-loading__sweep {
+    animation: trip-loading-approval-rise var(--approval-sweep-time) ease-out both;
+  }
+
+  .trip-loading[data-approving][data-revealing] .trip-loading__completion {
+    animation: trip-loading-approval-reveal var(--approval-sweep-time) ease-out both;
   }
 
   .trip-loading[data-recheck][data-revealing] .trip-loading__sweep {
@@ -138,7 +173,7 @@
     animation: trip-loading-recheck-drop var(--recheck-descent) cubic-bezier(0.42, 0, 0.8, 1) both;
   }
 
-  .trip-loading[data-revealing] .trip-loading__status {
+  .trip-loading[data-revealing] .trip-loading__progress {
     animation: trip-loading-fade-out 160ms ease-out both;
   }
 }
@@ -161,6 +196,17 @@
 
 @keyframes trip-loading-rise {
   to { transform: translateY(calc(-930 * var(--unit))); }
+}
+
+@keyframes trip-loading-approval-rise {
+  0% { transform: translateY(0); opacity: 1; }
+  55% { transform: translateY(calc(-100% + 54 * var(--unit))); opacity: 1; }
+  100% { transform: translateY(calc(-100% - 90 * var(--unit))); opacity: 0; }
+}
+
+@keyframes trip-loading-approval-reveal {
+  from { clip-path: inset(100% 0 0); }
+  55%, to { clip-path: inset(0); }
 }
 
 @keyframes trip-loading-recheck-lift {

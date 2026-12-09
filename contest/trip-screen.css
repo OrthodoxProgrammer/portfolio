@@ -45,6 +45,9 @@
   --primary-active: #314692;
   --gutter: calc(20 * var(--unit));
   --icon-button-size: calc(48 * var(--unit));
+  --status-area-height: calc(44 * var(--unit));
+  --header-top-gap: calc(8 * var(--unit));
+  --header-gutter: calc(16 * var(--unit));
   --keyboard-height: calc(291 * var(--unit));
   --keyboard-gap: calc(12 * var(--unit));
   --continue-height: calc(56 * var(--unit));
@@ -76,7 +79,7 @@
   flex-direction: column;
   box-sizing: border-box;
   height: 100%;
-  padding-top: calc(44 * var(--unit));
+  padding-top: var(--status-area-height);
   background-color: inherit;
 }
 
@@ -127,10 +130,11 @@
   grid-template-columns: var(--icon-button-size) minmax(0, 1fr) var(--icon-button-size);
   column-gap: calc(12 * var(--unit));
   align-items: center;
-  margin: calc(8 * var(--unit)) calc(16 * var(--unit)) 0;
+  margin: var(--header-top-gap) var(--header-gutter) 0;
 }
 
 .trip-screen .trip-icon-button {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -385,11 +389,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.trip-screen:is([data-step="details"], [data-step="tickets"]) {
+.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="hotels"], [data-step="review"]) {
   --closed-button-bottom: calc(36 * var(--unit));
 }
 
-.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="ticket-detail"], [data-step="return-tickets"], [data-step="meetings"], [data-step="hotels"], [data-step="hotel-detail"], [data-step="recheck"]) .trip-home-indicator {
+.trip-screen:is([data-step="details"], [data-step="tickets"], [data-step="ticket-detail"], [data-step="return-tickets"], [data-step="meetings"], [data-step="hotels"], [data-step="hotel-detail"], [data-step="review"], [data-step="recheck"], [data-step="approval"], [data-step="change-approval"], [data-step="active-trip"]) .trip-home-indicator {
   width: calc(96 * var(--unit));
   height: calc(4 * var(--unit));
   bottom: calc(8 * var(--unit));
@@ -754,7 +758,7 @@
   isolation: isolate;
 }
 
-.trip-screen[data-step="tickets"] .trip-continue,
+.trip-screen:is([data-step="tickets"], [data-step="hotels"]) .trip-continue,
 .trip-screen .trip-secondary {
   /* Match the Figma fills without stacking their transparency on the idle button. */
   --button-hover: color-mix(in srgb, white 24%, var(--trip-background));

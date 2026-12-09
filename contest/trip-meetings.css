@@ -43,7 +43,7 @@
   text-align: center;
 }
 
-.phone:has(.trip-screen:is([data-step="meetings"], [data-step="hotels"])) .trip-meetings__map-credit {
+.phone:has(.trip-screen[data-step="meetings"], .trip-hotels[data-view="map"]:not([hidden])) .trip-meetings__map-credit {
   display: block;
 }
 
@@ -205,27 +205,15 @@
   width: calc(24 * var(--unit));
 }
 
-.trip-screen :is(.trip-meetings__skip, .trip-meetings__submit) {
+.trip-screen .trip-meetings__submit {
   position: relative;
   flex: 0 0 var(--continue-height);
   padding: 0 calc(16 * var(--unit));
   border-radius: calc(12 * var(--unit));
+  background: var(--primary);
   font-size: calc(15 * var(--unit));
   font-weight: 600;
   line-height: calc(24 * var(--unit));
-}
-
-.trip-screen .trip-meetings__submit {
-  background: var(--primary);
-}
-
-.trip-meetings__skip {
-  --skip-gap: calc(6 * var(--unit));
-  margin-top: calc(var(--skip-gap) - var(--meetings-panel-gap));
-}
-
-.trip-meetings__submit[hidden] + .trip-meetings__skip {
-  --skip-gap: calc(32 * var(--unit));
 }
 
 .trip-screen :is(.trip-meetings__add, .trip-meetings__submit)[hidden] {
@@ -250,7 +238,6 @@
 
 .trip-screen[data-keyboard-open] .trip-meetings__add,
 .trip-screen[data-keyboard-open] .trip-meetings__submit,
-.trip-screen[data-keyboard-open] .trip-meetings__submit:not([hidden]) + .trip-meetings__skip,
 .trip-screen:not([data-keyboard-open]) .trip-meetings__matches {
   display: none;
 }

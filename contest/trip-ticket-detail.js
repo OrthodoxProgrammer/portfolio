@@ -1,13 +1,13 @@
-const carryOn = ['Ручная кладь 10 кг', 'Включена в стоимость'];
+const carryOn = ['Ручная кладь 10 кг', 'Включена в стоимость'];
 const flightTerms = {
   aeroflot: [
-    ['Багаж 20 кг', 'Включён в стоимость'],
+    ['Багаж 20 кг', 'Включён в стоимость'],
     carryOn,
-    ['Обмен со сбором', 'Возможна доплата до нового тарифа'],
-    ['Без возврата', 'Возврат по тарифу не предусмотрен'],
+    ['Обмен со сбором', 'Возможна доплата до нового тарифа'],
+    ['Без возврата', 'Возврат по тарифу не предусмотрен'],
   ],
   s7: [
-    ['Без багажа', 'Багаж не входит в стоимость'],
+    ['Без багажа', 'Багаж не входит в стоимость'],
     carryOn,
   ],
 };
@@ -16,7 +16,7 @@ const trainDetails = {
   '130Х': {
     name: 'Поезд 130Х',
     caption: 'ФПК',
-    duration: '13 ч 7 мин в пути',
+    duration: '13 ч 7 мин в пути',
     departure: '00:20',
     arrival: '13:27',
     destination: 'Казань Пасс',
@@ -58,7 +58,7 @@ const trainDetails = {
   '056М': {
     name: '056М Урал',
     caption: 'Фирменный · проходящий',
-    duration: '11 ч 12 мин в пути',
+    duration: '11 ч 12 мин в пути',
     departure: '13:15',
     arrival: '00:27',
     nextDay: true,
@@ -142,7 +142,7 @@ function createWagonPlaces(wagon, numbers, hasSideSeats, onChoose) {
   const controls = document.createElement('div');
   controls.className = 'trip-ticket-detail__available-places';
   controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', `Доступные места в вагоне ${wagon}`);
+  controls.setAttribute('aria-label', `Доступные места в вагоне ${wagon}`);
   for (const number of numbers) {
     const place = document.createElement('button');
     const position = number % 2 ? 'нижнее' : 'верхнее';
@@ -171,7 +171,7 @@ function renderTrainWagons(seatsSection, carriageClasses, onPlaceSelected) {
     availability.textContent = category.availability ?? '';
     availability.hidden = !category.availability;
     const price = group.querySelector('.trip-ticket-detail__seat-price');
-    price.querySelector('p').textContent = `от ${formatTrainFare(category.fare)}`;
+    price.querySelector('p').textContent = `от ${formatTrainFare(category.fare)}`;
     const previous = price.querySelector('s');
     previous.hidden = !category.oldFare;
     previous.textContent = category.oldFare ? formatTrainFare(category.oldFare) : '';
@@ -242,7 +242,7 @@ function createTripTicketDetail(section, total, formatDate, onPlaceSelected) {
       setStop(places[0], 'Москва', 'Казанский вокзал');
       setStop(places[1], 'Казань', train.destination);
     }
-    setStop(journeyNote, returnRoute ? `${returnRoute.duration} в пути` : train.duration, 'Время местное');
+    setStop(journeyNote, returnRoute ? `${returnRoute.duration} в пути` : train.duration, 'Время местное');
 
     const stops = returnRoute?.stops ?? train.stops ?? [];
     stopsSection.hidden = stops.length === 0;
@@ -287,7 +287,7 @@ function createTripTicketDetail(section, total, formatDate, onPlaceSelected) {
     total.firstElementChild.textContent = train ? '' : card.querySelector('.trip-ticket__price').textContent;
     oldFare.hidden = true;
     oldFare.textContent = '';
-    fareNote.textContent = train ? '' : luggageIncluded ? 'за 1 пассажира · багаж включён' : 'за 1 пассажира';
+    fareNote.textContent = train ? '' : luggageIncluded ? 'за 1 пассажира · багаж включён' : 'за 1 пассажира';
     const [departure, arrival] = [...card.querySelectorAll('time')].map(time => time.textContent);
     const [origin, destination] = [...card.querySelector('.trip-ticket__stops').children].map(stop => stop.textContent);
     const returnTimes = returnCity ? describeTicketTimes(departure, arrival) : null;

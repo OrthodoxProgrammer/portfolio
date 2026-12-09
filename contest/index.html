@@ -56,8 +56,18 @@
                 </button>
                 <div class="trip-title">
                   <h1 id="trip-route-title" tabindex="-1">Новая командировка</h1>
-                  <p>Из Москвы</p>
+                  <p>Из Москвы</p>
                 </div>
+                <button class="trip-hotels__locations trip-icon-button trip-primary trip-secondary" type="button" aria-label="Указать места встреч" hidden>
+                  <img src="assets/trip-hotel-location.svg" alt="" />
+                  <span class="trip-hotels__locations-count" aria-hidden="true" hidden></span>
+                </button>
+                <button class="trip-active-edit trip-icon-button trip-primary trip-secondary" type="button" aria-label="Изменить командировку" hidden>
+                  <img src="assets/trip-review-edit.svg" alt="" />
+                </button>
+                <button class="trip-booking-remove trip-icon-button trip-primary trip-secondary" type="button" aria-label="Удалить бронирование" hidden>
+                  <img src="assets/trip-meeting-remove.svg" alt="" />
+                </button>
               </header>
 
               <section class="trip-destination" data-trip-step="city" aria-labelledby="trip-destination-heading">
@@ -160,7 +170,7 @@
                         <span class="trip-ticket__price">6 400 ₽</span>
                         <span class="trip-ticket__badge">Самый быстрый</span>
                       </div>
-                      <button class="trip-ticket__open" type="button" data-ticket="aeroflot" aria-label="Рейс Аэрофлота в 15:55"></button>
+                      <button class="trip-ticket__open" type="button" data-ticket="aeroflot" aria-label="Рейс Аэрофлота в 15:55"></button>
                     </li>
                     <li class="trip-ticket">
                       <div class="trip-ticket__journey">
@@ -171,12 +181,12 @@
                         </div>
                         <p class="trip-ticket__duration">1,5 часа <span>/</span> Прямой</p>
                       </div>
-                      <p class="trip-ticket__luggage">Без багажа · ручная кладь 10 кг</p>
+                      <p class="trip-ticket__luggage">Без багажа · ручная кладь 10 кг</p>
                       <div class="trip-ticket__fare">
                         <span class="trip-ticket__price">5 737 ₽</span>
                         <span class="trip-ticket__badge trip-ticket__badge--cheapest">Самый дешевый</span>
                       </div>
-                      <button class="trip-ticket__open" type="button" data-ticket="s7" aria-label="Рейс S7 в 7:55"></button>
+                      <button class="trip-ticket__open" type="button" data-ticket="s7" aria-label="Рейс S7 в 7:55"></button>
                     </li>
                   </ul>
                 </section>
@@ -201,7 +211,7 @@
                         <span class="trip-ticket__price">5 737 ₽</span>
                         <span class="trip-ticket__badge">Прибытие утром</span>
                       </div>
-                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="130Х" aria-label="Поезд РЖД в 02:55"></button>
+                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="130Х" aria-label="Поезд РЖД в 02:55"></button>
                     </li>
                     <li class="trip-ticket trip-ticket--train">
                       <div class="trip-ticket__journey">
@@ -214,7 +224,7 @@
                         </div>
                       </div>
                       <div class="trip-ticket__fare"><span class="trip-ticket__price">5 737 ₽</span></div>
-                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="056М" aria-label="Поезд РЖД в 7:40"></button>
+                      <button class="trip-ticket__open" type="button" data-ticket="train" data-train="056М" aria-label="Поезд РЖД в 7:40"></button>
                     </li>
                   </ul>
                 </section>
@@ -259,7 +269,7 @@
                   <dl class="trip-ticket-detail__card trip-ticket-detail__term-list"></dl>
                 </section>
                 <section class="trip-ticket-detail__terms" aria-labelledby="trip-train-stops-title" hidden>
-                  <h2 class="trip-ticket-detail__title" id="trip-train-stops-title">Остановки по маршруту</h2>
+                  <h2 class="trip-ticket-detail__title" id="trip-train-stops-title">Остановки по маршруту</h2>
                   <div class="trip-ticket-detail__card trip-ticket-detail__stops-card">
                     <table class="trip-ticket-detail__stops" aria-labelledby="trip-train-stops-title">
                       <colgroup><col /><col /><col /><col /></colgroup>
@@ -273,7 +283,7 @@
                   </div>
                 </section>
                 <section class="trip-ticket-detail__terms" aria-labelledby="trip-train-seats-title" hidden>
-                  <h2 class="trip-ticket-detail__title" id="trip-train-seats-title" tabindex="-1">Места в поезде</h2>
+                  <h2 class="trip-ticket-detail__title" id="trip-train-seats-title" tabindex="-1">Места в поезде</h2>
                   <div class="trip-ticket-detail__wagon-groups"></div>
                   <template class="trip-ticket-detail__wagon-template">
                     <div class="trip-ticket-detail__card trip-ticket-detail__wagon-group">
@@ -301,8 +311,8 @@
                   <p class="trip-meetings__map-status" role="status" hidden></p>
                 </div>
                 <header class="trip-meetings__intro">
-                  <h2 id="trip-meetings-heading" tabindex="-1">Подберем отели поблизости</h2>
-                  <p>Укажите места, где нужно побывать</p>
+                  <h2 id="trip-meetings-heading" tabindex="-1">Укажите, где надо побывать</h2>
+                  <p>Подберём отели поближе</p>
                 </header>
                 <div class="trip-meetings__panel">
                   <div class="trip-meetings__matches" hidden>
@@ -327,34 +337,36 @@
                     </button>
                   </div>
                   <button class="trip-meetings__submit trip-primary" type="button" disabled hidden>Подобрать варианты</button>
-                  <button class="trip-meetings__skip trip-primary trip-secondary" type="button" disabled>Отель не нужен</button>
                 </div>
               </section>
 
-              <section class="trip-hotels" data-trip-step="hotels" aria-labelledby="trip-hotels-title" hidden>
-                <div class="trip-meetings__map" role="group" aria-label="Отели на карте Казани">
+              <section class="trip-hotels" data-trip-step="hotels" data-view="list" aria-labelledby="trip-hotels-title" hidden>
+                <div class="trip-meetings__map" id="trip-hotels-map" role="group" aria-label="Отели и места встреч на карте Казани" hidden>
                   <div class="trip-meetings__map-canvas"></div>
                   <p class="trip-meetings__map-status" role="status" hidden></p>
                 </div>
+                <button class="trip-hotels__view trip-primary trip-secondary" type="button" aria-controls="trip-hotels-map trip-hotels-sheet" hidden>Списком</button>
                 <div class="trip-hotels__sheet" id="trip-hotels-sheet">
                   <header class="trip-hotels__sheet-header">
-                    <h2 id="trip-hotels-title" tabindex="-1">Отели рядом<br />с местами встреч</h2>
-                    <button class="trip-hotels__toggle" type="button" aria-controls="trip-hotels-sheet" aria-expanded="false" aria-label="Развернуть список отелей">
-                      <img src="assets/trip-hotel-collapse.svg" alt="" />
-                    </button>
+                    <h2 id="trip-hotels-title" tabindex="-1">Отели</h2>
+                    <button class="trip-hotels__toggle" type="button" aria-controls="trip-hotels-sheet" aria-label="Развернуть список отелей" hidden></button>
                   </header>
+                  <div class="trip-hotels__preview">
+                    <img src="assets/trip-hotel-map-preview.png" alt="" />
+                    <button class="trip-hotels__open-map trip-primary trip-secondary" type="button" aria-controls="trip-hotels-map trip-hotels-sheet">Показать на карте</button>
+                  </div>
                   <div class="trip-hotels__filters" role="group" aria-label="Фильтры отелей">
                     <button class="trip-hotels__filter" type="button" data-hotel-filter="breakfast" aria-pressed="true">
                       <img src="assets/trip-hotel-filter-check.svg" alt="" />
                       Завтрак включён
                     </button>
-                    <button class="trip-hotels__filter" type="button" data-hotel-filter="nearMeeting" aria-pressed="false">
+                    <button class="trip-hotels__filter" type="button" data-hotel-filter="nearMeeting" aria-pressed="false" hidden>
                       <img src="assets/trip-hotel-filter-check.svg" alt="" />
-                      До 3 км от мест встреч
+                      До 3 км от мест встреч
                     </button>
                     <button class="trip-hotels__filter" type="button" data-hotel-filter="nearMetro" aria-pressed="false">
                       <img src="assets/trip-hotel-filter-check.svg" alt="" />
-                      Рядом с метро
+                      Рядом с метро
                     </button>
                     <button class="trip-hotels__filter" type="button" data-hotel-filter="freeCancellation" aria-pressed="false">
                       <img src="assets/trip-hotel-filter-check.svg" alt="" />
@@ -363,7 +375,7 @@
                   </div>
                   <div class="trip-hotels__scroll">
                     <ul class="trip-hotels__list" aria-label="Варианты отелей"></ul>
-                    <p class="trip-hotels__empty" role="status" hidden>Отели по этим фильтрам не найдены</p>
+                    <p class="trip-hotels__empty" role="status" hidden>Отели по этим фильтрам не найдены</p>
                   </div>
                   <template class="trip-hotels__card-template">
                     <li>
@@ -396,9 +408,9 @@
                     <span class="trip-hotel-detail__rating" data-hotel-rating></span>
                     <p data-hotel-summary></p>
                   </header>
-                  <div class="trip-hotel-detail__tabs" role="tablist" aria-label="Информация об отеле">
+                  <div class="trip-hotel-detail__tabs" role="tablist" aria-label="Информация об отеле">
                     <button type="button" id="trip-hotel-tab-rooms" role="tab" aria-controls="trip-hotel-rooms" aria-selected="true">Номера</button>
-                    <button type="button" id="trip-hotel-tab-about" role="tab" aria-controls="trip-hotel-about" aria-selected="false" tabindex="-1">Об отеле</button>
+                    <button type="button" id="trip-hotel-tab-about" role="tab" aria-controls="trip-hotel-about" aria-selected="false" tabindex="-1">Об отеле</button>
                     <button type="button" id="trip-hotel-tab-amenities" role="tab" aria-controls="trip-hotel-amenities" aria-selected="false" tabindex="-1">Удобства</button>
                     <button type="button" id="trip-hotel-tab-reviews" role="tab" aria-controls="trip-hotel-reviews" aria-selected="false" tabindex="-1">Отзывы</button>
                   </div>
@@ -414,7 +426,7 @@
                       <div class="trip-hotel-detail__room-info">
                         <div><h3 data-room-name></h3><p data-room-size></p></div>
                         <div><h3 data-room-cancellation-title></h3><p data-room-cancellation></p></div>
-                        <div><h3>Завтрак включён</h3><p>Каждый день с 07:00 до 12:00</p></div>
+                        <div><h3>Завтрак включён</h3><p>Каждый день с 07:00 до 12:00</p></div>
                         <div class="trip-hotel-detail__room-fare">
                           <p class="trip-hotels__price" data-room-price></p>
                           <p data-room-nights></p>
@@ -457,6 +469,85 @@
                 </div>
               </section>
 
+              <section class="trip-review" data-trip-step="review" aria-labelledby="trip-route-title" hidden>
+                <form class="trip-edit__fields" aria-label="Данные командировки" hidden>
+                  <div class="trip-edit__field trip-details__select trip-edit__field--disabled">
+                    <label class="trip-details__label" for="trip-edit-city">Куда</label>
+                    <input id="trip-edit-city" name="city" disabled />
+                  </div>
+                  <div class="trip-edit__dates">
+                    <div class="trip-edit__field trip-details__select">
+                      <label class="trip-details__label" for="trip-edit-departure">Туда</label>
+                      <input id="trip-edit-departure" name="departure" inputmode="decimal" placeholder="ДД.ММ" required />
+                      <button class="trip-edit__clear" type="button" aria-label="Очистить дату отправления">
+                        <img src="assets/trip-search-clear.svg" alt="" />
+                      </button>
+                    </div>
+                    <div class="trip-edit__field trip-details__select">
+                      <label class="trip-details__label" for="trip-edit-return">Обратно</label>
+                      <input id="trip-edit-return" name="returnDate" inputmode="decimal" placeholder="ДД.ММ" required />
+                      <button class="trip-edit__clear" type="button" aria-label="Очистить дату возвращения">
+                        <img src="assets/trip-search-clear.svg" alt="" />
+                      </button>
+                    </div>
+                  </div>
+                  <div class="trip-edit__pickers"></div>
+                  <label class="trip-edit__reason">
+                    <span>Причина изменений <small>необязательно</small></span>
+                    <textarea name="reason" rows="2" maxlength="400"></textarea>
+                  </label>
+                  <p class="trip-edit__notice" role="status" hidden>После сохранения новых дат отель и билеты нужно будет выбрать заново.</p>
+                </form>
+                <section class="trip-review__group" aria-labelledby="trip-review-hotel-title">
+                  <h2 id="trip-review-hotel-title" tabindex="-1">Отель</h2>
+                  <div data-review-hotel></div>
+                </section>
+                <section class="trip-review__group" aria-labelledby="trip-review-tickets-title">
+                  <h2 id="trip-review-tickets-title">Билеты</h2>
+                  <ul class="trip-tickets__list" data-review-tickets></ul>
+                </section>
+                <section class="trip-review__group trip-review__extras" aria-labelledby="trip-review-extras-title">
+                  <h2 id="trip-review-extras-title">Дополнительно</h2>
+                  <div class="trip-review__extra-cells" data-review-extras></div>
+                </section>
+                <button class="trip-review__cancel" type="button" aria-haspopup="dialog" aria-expanded="false"
+                  aria-controls="trip-cancel" hidden>Отменить командировку</button>
+                <template data-review-hotel-template>
+                  <button class="trip-hotels__card trip-review__hotel" type="button" data-review-action="details">
+                    <span class="trip-hotels__card-summary">
+                      <img alt="" />
+                      <span><span class="trip-hotels__card-name"></span><span class="trip-hotels__card-meta"></span></span>
+                    </span>
+                  </button>
+                </template>
+                <template data-review-add-template>
+                  <button class="trip-review__add" type="button" data-review-action="edit">
+                    <img src="assets/trip-review-add.svg" alt="" />
+                    <span>Добавить</span>
+                  </button>
+                </template>
+                <template data-review-transfer-template>
+                  <div class="trip-review__transfer">
+                    <label class="trip-review__option">
+                      <span><strong>Трансфер</strong><small>Из аэропорта в отель</small></span>
+                      <span class="trip-review__switch">
+                        <input type="checkbox" role="switch" aria-label="Трансфер" />
+                        <span class="trip-review__switch-track" aria-hidden="true"></span>
+                      </span>
+                    </label>
+                    <p class="trip-review__transfer-tip" id="trip-review-transfer-tip" role="tooltip" hidden>
+                      Тревел-менеджер отдельно сообщит, как будет организован трансфер.
+                    </p>
+                  </div>
+                </template>
+                <template data-review-per-diem-template>
+                  <div class="trip-review__per-diem" tabindex="0">
+                    <p><span>Суточные</span><span data-review-per-diem></span></p>
+                    <small>Выплатим перед поездкой</small>
+                  </div>
+                </template>
+              </section>
+
               <section class="trip-recheck" data-trip-step="recheck" aria-labelledby="trip-recheck-title" hidden>
                 <div class="trip-recheck__content">
                   <header class="trip-recheck__intro">
@@ -491,7 +582,128 @@
                 </div>
                 <div class="trip-recheck__actions">
                   <button class="trip-recheck__action trip-primary" type="button" data-recheck-replace>Заменить и продолжить</button>
-                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-recheck-approval>Отправить на согласование</button>
+                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-recheck-approval>Отправить на согласование</button>
+                </div>
+              </section>
+
+              <section class="trip-recheck trip-approval" data-trip-step="approval" aria-labelledby="trip-approval-title" hidden>
+                <div class="trip-recheck__content">
+                  <header class="trip-recheck__intro trip-approval__intro">
+                    <span class="trip-approval__icon"><img src="assets/trip-approval-state.svg" alt="" /></span>
+                    <h2 id="trip-approval-title" tabindex="-1">Заявка на согласовании</h2>
+                    <p class="trip-recheck__description" data-approval-description></p>
+                  </header>
+                  <div class="trip-approval__cards">
+                    <div class="trip-approval__card trip-approval__approver">
+                      <div>
+                        <p>Иванов Антон Степанович</p>
+                        <p class="trip-approval__caption">Ваш согласующий</p>
+                      </div>
+                      <span class="trip-approval__avatar"><img src="assets/trip-approval-avatar.jpg" alt="" /></span>
+                    </div>
+                    <section class="trip-approval__card trip-approval__summary" aria-labelledby="trip-approval-route">
+                      <div>
+                        <h3 id="trip-approval-route" data-approval-route></h3>
+                        <p class="trip-approval__caption" data-approval-dates></p>
+                      </div>
+                      <dl class="trip-approval__costs">
+                        <div class="trip-approval__line"><dt>Отель</dt><dd data-approval-hotel-price></dd></div>
+                        <div class="trip-approval__line"><dt>Билеты</dt><dd data-approval-ticket-price></dd></div>
+                      </dl>
+                    </section>
+                    <section class="trip-approval__card" aria-labelledby="trip-approval-next">
+                      <h3 id="trip-approval-next">Что дальше</h3>
+                      <p class="trip-approval__next" data-approval-next></p>
+                    </section>
+                  </div>
+                </div>
+                <div class="trip-approval__actions">
+                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-approval-contact
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="trip-approval-message">
+                    <img src="assets/trip-approval-message.svg" alt="" />
+                    Написать согласующему
+                  </button>
+                </div>
+              </section>
+
+              <section class="trip-active" data-trip-step="active-trip" aria-labelledby="trip-route-title" hidden>
+                <div class="trip-review trip-active__content">
+                  <p class="trip-active__cancelled" tabindex="-1" hidden>Командировка отменена</p>
+                  <button class="trip-change-banner" type="button" aria-controls="trip-change-approval" hidden>
+                    <span class="trip-change-banner__icon"><img src="assets/trip-review-edit.svg" alt="" /></span>
+                    <span class="trip-change-banner__text">
+                      <span>Изменение поездки</span>
+                      <span>На согласовании</span>
+                    </span>
+                    <img class="trip-change-banner__chevron" src="assets/trip-change-chevron.svg" alt="" />
+                  </button>
+                  <section class="trip-review__group" aria-labelledby="trip-active-hotel-title">
+                    <div class="trip-active__heading">
+                      <h2 id="trip-active-hotel-title">Отель</h2>
+                      <button class="trip-active__share" type="button" data-active-share="hotel" aria-label="Поделиться данными отеля"
+                        aria-haspopup="dialog" aria-expanded="false" aria-controls="trip-share">
+                        <img src="assets/trip-active-share.svg" alt="" />Поделиться
+                      </button>
+                    </div>
+                    <div class="trip-hotels__card trip-review__hotel" data-active-hotel>
+                      <div class="trip-hotels__card-summary">
+                        <img alt="" />
+                        <div><p class="trip-hotels__card-name"></p><p class="trip-hotels__card-meta"></p></div>
+                      </div>
+                    </div>
+                    <p class="trip-approval__caption" data-active-no-hotel hidden>Отель не нужен</p>
+                  </section>
+                  <section class="trip-review__group" aria-labelledby="trip-active-tickets-title">
+                    <div class="trip-active__heading">
+                      <h2 id="trip-active-tickets-title">Билеты</h2>
+                      <button class="trip-active__share" type="button" data-active-share="tickets" aria-label="Поделиться билетами"
+                        aria-haspopup="dialog" aria-expanded="false" aria-controls="trip-share">
+                        <img src="assets/trip-active-share.svg" alt="" />Поделиться
+                      </button>
+                    </div>
+                    <ul class="trip-tickets__list" data-active-tickets></ul>
+                    <p class="trip-approval__caption" data-active-no-tickets hidden>Доберусь самостоятельно</p>
+                  </section>
+                  <section class="trip-review__group" aria-labelledby="trip-active-extras-title">
+                    <h2 id="trip-active-extras-title">Дополнительно</h2>
+                    <dl class="trip-active__extras">
+                      <div><dt>Трансфер</dt><dd data-active-transfer></dd></div>
+                      <div><dt>Суточные</dt><dd data-active-per-diem></dd></div>
+                    </dl>
+                  </section>
+                </div>
+                <div class="trip-approval__actions trip-active__actions">
+                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-active-calendar>
+                    <img src="assets/calendar.svg" alt="" />Добавить в календарь
+                  </button>
+                </div>
+              </section>
+
+              <section class="trip-recheck trip-approval trip-change-request" id="trip-change-approval"
+                data-trip-step="change-approval" aria-labelledby="trip-change-approval-title" hidden>
+                <div class="trip-recheck__content">
+                  <header class="trip-recheck__intro trip-approval__intro">
+                    <span class="trip-approval__icon"><img src="assets/trip-change-approval-state.svg" alt="" /></span>
+                    <h2 id="trip-change-approval-title" tabindex="-1">Изменения<br />на согласовании</h2>
+                    <p class="trip-recheck__description">До решения руководителя действует<br />прежняя версия поездки.</p>
+                  </header>
+                  <div class="trip-change-request__cards">
+                    <div class="trip-approval__card trip-change-request__details">
+                      <dl data-change-values></dl>
+                      <div data-change-reason hidden>
+                        <p class="trip-change-request__label">Причина изменений</p>
+                        <p data-change-reason-value></p>
+                      </div>
+                    </div>
+                    <div data-change-approver></div>
+                  </div>
+                </div>
+                <div class="trip-approval__actions">
+                  <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-approval-contact
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="trip-approval-message">
+                    <img src="assets/trip-approval-message.svg" alt="" />
+                    Написать согласующему
+                  </button>
                 </div>
               </section>
 
@@ -594,7 +806,7 @@
                   </button>
                 </header>
                 <div class="trip-picker__search">
-                  <input type="search" placeholder="Поиск" aria-label="Поиск по списку"
+                  <input type="search" placeholder="Поиск" aria-label="Поиск по списку"
                     aria-controls="trip-picker-results" autocomplete="off" />
                   <button class="trip-picker__search-clear" type="button" aria-label="Очистить поиск" hidden>
                     <img src="assets/trip-search-clear.svg" alt="" />
@@ -606,15 +818,102 @@
                 </div>
               </section>
             </div>
+            <div class="trip-review-allowance trip-sheet" id="trip-review-allowance" hidden>
+              <form class="trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-review-allowance-title">
+                <header class="trip-sheet__header">
+                  <h2 id="trip-review-allowance-title">Суточные</h2>
+                  <button class="trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <label>Сумма в рублях
+                  <input type="number" inputmode="numeric" min="1" max="999999" step="1" required />
+                </label>
+                <button class="trip-recheck__action trip-primary" type="submit">Сохранить</button>
+              </form>
+            </div>
+            <div class="trip-cancel trip-sheet" id="trip-cancel" hidden>
+              <section class="trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-cancel-title">
+                <header class="trip-sheet__header">
+                  <h2 id="trip-cancel-title">Отменить командировку?</h2>
+                  <button class="trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-cancel-confirm>Отменить командировку</button>
+                <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-cancel-keep>Оставить поездку</button>
+              </section>
+            </div>
+            <div class="trip-share trip-sheet" id="trip-share" hidden>
+              <section class="trip-share__panel trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-share-title">
+                <div class="trip-share__grab" aria-hidden="true"></div>
+                <header class="trip-sheet__header">
+                  <h2 id="trip-share-title">Поделиться текстом</h2>
+                  <button class="trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <div class="trip-share__preview">
+                  <p data-share-preview></p>
+                  <button class="trip-share__copy" type="button" aria-label="Скопировать текст" data-share-copy>
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+                <p class="trip-share__status" role="status"></p>
+                <div class="trip-share__actions">
+                  <button type="button" data-share-mail>
+                    <span class="trip-share__tile trip-share__tile--mail" aria-hidden="true">
+                      <img src="assets/trip-approval-message.svg" alt="" />
+                    </span>
+                    Почта
+                  </button>
+                  <button type="button" data-share-download>
+                    <span class="trip-share__tile trip-share__tile--file" aria-hidden="true">↓</span>
+                    В файл
+                  </button>
+                  <button type="button" data-share-system hidden>
+                    <span class="trip-share__tile trip-share__tile--system" aria-hidden="true">•••</span>
+                    Ещё
+                  </button>
+                </div>
+              </section>
+            </div>
+            <div class="trip-approval-message trip-sheet" id="trip-approval-message" hidden>
+              <section class="trip-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="trip-approval-message-title">
+                <header class="trip-sheet__header">
+                  <h2 id="trip-approval-message-title">Написать согласующему</h2>
+                  <button class="trip-sheet__close trip-icon-button" type="button" aria-label="Закрыть сообщение">
+                    <img src="assets/sheet-clear.svg" alt="" />
+                  </button>
+                </header>
+                <textarea rows="4" aria-label="Сообщение согласующему"></textarea>
+                <button class="trip-recheck__action trip-primary trip-secondary" type="button" data-approval-copy>Скопировать текст</button>
+                <p class="trip-approval__caption" role="status"></p>
+              </section>
+            </div>
+            <div class="trip-hotels-tip trip-sheet" data-close-on-backdrop="false" hidden>
+              <section class="trip-hotels-tip__panel trip-sheet__panel" role="dialog" aria-modal="true"
+                aria-label="Подбор отелей поблизости" aria-describedby="trip-hotels-tip-text">
+                <p id="trip-hotels-tip-text">Укажите места, где нужно побывать. Мы подберём отели поблизости.</p>
+                <button class="trip-hotels-tip__close trip-sheet__close trip-primary trip-secondary" type="button">Хорошо</button>
+              </section>
+            </div>
             <div class="trip-loading" role="status" tabindex="-1" hidden>
+              <div class="trip-loading__completion" hidden>
+                <p class="trip-loading__status">
+                  <span class="trip-loading__check" aria-hidden="true"><img src="assets/trip-option-check.svg" alt="" /></span>
+                  <span>Командировка одобрена</span>
+                </p>
+              </div>
               <span class="trip-loading__sweep" aria-hidden="true">
                 <span class="trip-loading__spot"></span>
               </span>
-              <p class="trip-loading__status">
+              <p class="trip-loading__status trip-loading__progress">
                 <img class="trip-loading__spinner" src="assets/trip-loading-spinner.svg" alt="" />
                 <span class="trip-loading__message"></span>
               </p>
             </div>
+            <audio class="trip-approval-sound" src="assets/trip-loading-sound.m4a" preload="auto" hidden></audio>
             <div class="trip-home-indicator" aria-hidden="true"></div>
           </div>
         </div>

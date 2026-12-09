@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="24" viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Content">
+<circle id="off" cx="36" cy="12" r="5" stroke-width="2" stroke="#2C2C2E"/>
+<circle id="knob" cx="12" cy="12" r="8" fill="black"/>
+</g>
+</svg>

@@ -67,7 +67,7 @@ function isCompleteTripDateRange(value) {
 const shortTripDate = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit' });
 const tripDuration = new Intl.NumberFormat('ru-RU', { style: 'unit', unit: 'day', unitDisplay: 'long' });
 
-function parseTripDateRange(value) {
+function parseTripDateRange(value, year = new Date().getFullYear()) {
   if (!isCompleteTripDateRange(value)) return null;
   const digits = tripDateDigits(value);
   function dateAt(offset, year) {
@@ -79,7 +79,7 @@ function parseTripDateRange(value) {
     return date;
   }
 
-  const start = dateAt(0, new Date().getFullYear());
+  const start = dateAt(0, year);
   let end = dateAt(4, start.getFullYear());
   if (end < start) end = dateAt(4, start.getFullYear() + 1);
   return [start, end];
@@ -89,10 +89,13 @@ function formatTripDateRange(range) {
   return range.map(date => date ? shortTripDate.format(date) : '__.__').join(' — ');
 }
 
-function describeTripDates(range) {
+function tripCalendarDays(range) {
   const [start, end] = range.map(date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const days = (end - start) / 86400000 + 1;
-  return `${formatTripDateRange(range)} (${tripDuration.format(days)})`;
+  return (end - start) / 86400000 + 1;
+}
+
+function describeTripDates(range) {
+  return `${formatTripDateRange(range)} (${tripDuration.format(tripCalendarDays(range))})`;
 }
 
 function createTripCalendar(calendar, flow, trigger, { onPreview, onChoose, onCancel }) {
