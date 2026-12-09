@@ -832,13 +832,11 @@ recheckStep.section.querySelector('[data-recheck-other]').addEventListener('clic
   showStep(hotelsStep);
 });
 
-recheckStep.section.querySelector('[data-recheck-approval]').addEventListener('click', () => {
+recheckStep.section.querySelector('[data-recheck-approval]').addEventListener('click', event => {
   if (activeStep !== recheckStep || routeAnimation || flow.inert) return;
   const { current, tickets } = recheckStep.comparison;
-  const description = tickets.length ? 'Запрос создан. Для поездки ещё нужно подобрать билеты.' : 'Запрос создан по новой цене отеля.';
-  renderTripRecheck(recheckStep.section, { title: 'Отель на согласовании', description, current });
-  recheckStep.scroll.scrollTop = 0;
-  recheckStep.section.querySelector('h2').focus({ preventScroll: true });
+  recheckStep.opener = event.currentTarget;
+  showTripApproval(current, tickets);
 });
 
 reduceMotion.addEventListener('change', event => {
